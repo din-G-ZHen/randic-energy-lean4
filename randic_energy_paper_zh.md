@@ -27,7 +27,7 @@
 
 ## 1. 引言
 
-基于分子图谱的拓扑不变量在数学化学中具有核心地位，连接了 Hückel 分子轨道理论与代数图论 [5, 9]。设 $G = (V, E)$ 为无孤立顶点的 $n$ 阶简单图，$A(G)$ 与 $D(G) = \operatorname{diag}(d_1,\dots,d_n)$ 分别为其邻接矩阵与度矩阵。$G$ 的**兰迪奇矩阵**定义为
+基于分子图谱的拓扑不变量在数学化学中具有核心地位，连接了 Hückel 分子轨道理论与代数图论 [5, 9]。设 $G = (V, E)$ 为无孤立顶点的 $n$ 阶简单图，$A(G)$ 与 $D(G) = \mathrm{diag}(d_1,\dots,d_n)$ 分别为其邻接矩阵与度矩阵。$G$ 的**兰迪奇矩阵**定义为
 $$R(G) = D(G)^{-1/2} A(G) D(G)^{-1/2}, \qquad R(G)_{ij} = \begin{cases} \dfrac{1}{\sqrt{d_i d_j}}, & ij \in E(G), \\ 0, & \text{否则.} \end{cases}$$
 记 $R(G)$ 的特征值为 $\rho_1 \ge \rho_2 \ge \dots \ge \rho_n$，定义**兰迪奇能量**为
 $$\mathrm{RE}(G) = \|R(G)\|_* = \sum_{i=1}^n |\rho_i|.$$
@@ -43,7 +43,7 @@ $$\mathrm{RE}(G) = \|R(G)\|_* = \sum_{i=1}^n |\rho_i|.$$
 > (a) 若 $n$ 为奇数，则 $\mathrm{RE}(G) \le \mathrm{RE}(S_{(n-1)/2}) = 2 + \dfrac{n-3}{\sqrt{2}}$；  
 > (b) 若 $n$ 为偶数，则 $\mathrm{RE}(G) \le \mathrm{RE}\big(DS_{\lfloor(n-2)/4\rfloor,\lceil(n-2)/4\rceil}\big)$。
 
-十余年来，猜想 1.2 仅在少数受限树族上得到验证，包括奇数阶星状树（Allem–Molina–Pastine [1]）与奇数阶广义双太阳树（Gao [4]）。就我们所知，此前甚至普适上界 $\mathrm{RE}(G) < n/\sqrt{2}$（$n \ge 5$）也未能对一般连通图建立：传统的广义兰迪奇指数 $R_{-1}(G) = \frac{1}{2}\operatorname{tr}(R^2)$ 结合 Cauchy–Schwarz 不等式对一般连通图仅给出 $\mathrm{RE}(G) \le \sqrt{2nR_{-1}(G)} \le n$，对树仅给出 $\sqrt{15/28}\,n \approx 0.7319\,n$ [3]，本质障碍在于多枢纽树的 $R_{-1}(T)$ 可严格超过 $(n+1)/4$。
+十余年来，猜想 1.2 仅在少数受限树族上得到验证，包括奇数阶星状树（Allem–Molina–Pastine [1]）与奇数阶广义双太阳树（Gao [4]）。就我们所知，此前甚至普适上界 $\mathrm{RE}(G) < n/\sqrt{2}$（$n \ge 5$）也未能对一般连通图建立：传统的广义兰迪奇指数 $R_{-1}(G) = \frac{1}{2}\mathrm{tr}(R^2)$ 结合 Cauchy–Schwarz 不等式对一般连通图仅给出 $\mathrm{RE}(G) \le \sqrt{2nR_{-1}(G)} \le n$，对树仅给出 $\sqrt{15/28}\,n \approx 0.7319\,n$ [3]，本质障碍在于多枢纽树的 $R_{-1}(T)$ 可严格超过 $(n+1)/4$。
 
 本文突破了标量迹上界的瓶颈，将算子凹函数的矩阵分块不等式与放电法、星切割法相结合，严格建立了上述五项定理。
 
@@ -53,10 +53,10 @@ $$\mathrm{RE}(G) = \|R(G)\|_* = \sum_{i=1}^n |\rho_i|.$$
 
 **引理 2.1（矩阵谱工具 [2, 7, 8]）** 设 $A, B$ 为 $n$ 阶实对称矩阵，$M \succeq 0$ 为半正定矩阵：
 1. *（Hansen–Pedersen / Rotfel'd 分块不等式 [7]）* 对顶点集 $\{1,\dots,n\}$ 的任意不交划分 $V = \bigsqcup_{j=1}^r B_j$，有
-   $$\operatorname{tr}(M^{1/2}) \le \sum_{j=1}^r \operatorname{tr}\!\Big(\big(M_{B_j,B_j}\big)^{1/2}\Big),$$
+   $$\mathrm{tr}(M^{1/2}) \le \sum_{j=1}^r \mathrm{tr}\!\Big(\big(M_{B_j,B_j}\big)^{1/2}\Big),$$
    其中 $M_{B,B}$ 表示指标集 $B$ 对应的主子阵。
 2. *（Ky Fan 核范数三角不等式）* $\|A+B\|_* \le \|A\|_* + \|B\|_*$。
-3. *（Weyl 单调性）* 若 $0 \preceq M_1 \preceq M_2$，则 $\operatorname{tr}(M_1^{1/2}) \le \operatorname{tr}(M_2^{1/2})$。
+3. *（Weyl 单调性）* 若 $0 \preceq M_1 \preceq M_2$，则 $\mathrm{tr}(M_1^{1/2}) \le \mathrm{tr}(M_2^{1/2})$。
 
 *证明*：对 (1)，记 $P_j$ 为向 $\mathbb{R}^{B_j}$ 的正交投影，满足 $\sum_j P_j = I$。因 $f(t)=t^{1/2}$ 在 $[0,\infty)$ 上为算子凹函数且 $f(0)=0$，由 Hansen–Pedersen 算子 Jensen 不等式 [7, 定理 2.1] 得 $P_j M^{1/2} P_j \preceq (P_j M P_j)^{1/2}$，取迹求和即证。(2)(3) 为标准结论。$\square$
 
@@ -85,7 +85,7 @@ $$\mathrm{RE}(P_n) = \sum_{k=0}^{n-1}\left|\cos\frac{k\pi}{n-1}\right| = 1 + \fr
 ## 3. 基于分块放电法的渐近精确普适上界（纯解析证明）
 
 对任意顶点块 $B \subseteq V(G)$，定义其 **Hansen–Pedersen 块泛函**与**超额**为
-$$\Phi(B) := \operatorname{tr}\!\Big(\big((R(G)^2)_{B,B}\big)^{1/2}\Big), \qquad \Delta(B) := \Phi(B) - \frac{|B|}{\sqrt{2}}.$$
+$$\Phi(B) := \mathrm{tr}\!\Big(\big((R(G)^2)_{B,B}\big)^{1/2}\Big), \qquad \Delta(B) := \Phi(B) - \frac{|B|}{\sqrt{2}}.$$
 由引理 2.1(1)，对任意不交分块 $V = \bigsqcup_j B_j$ 均有 $\mathrm{RE}(G) - \frac{n}{\sqrt{2}} \le \sum_j \Delta(B_j)$。
 
 设 $\Delta(G) \ge 3$，$V_{\ge 3} = \{w \in V : d_w \ge 3\}$。将每个枢纽 $w \in V_{\ge 3}$ 的邻边分为 $p_w$ 条悬挂 $P_2$、$s_w$ 片直挂叶与 $k_w = d_w - p_w - s_w$ 条核心边（其中 $r_w$ 条连向 $2$-度点，$k_w - r_w$ 条连向 $V_{\ge 3}$），构造**枢纽块** $B_w = \{w\} \cup \{p_w\text{ 条 }P_2\} \cup \{s_w\text{ 片直挂叶}\}$。其余顶点分解为**内部路径** $P_L^{\mathrm{int}}$（$L \ge 1$）、**环耳** $P_M^{\mathrm{cyc}}$（$M \ge 2$）与**悬挂长链** $P_L^{\mathrm{pend}}$（$L \ge 3$）。
@@ -101,7 +101,7 @@ $$\Delta(B_w) = \begin{cases}
 3. 若 $s_w=0, p_w \ge 1, r_w=0$：$c_w \le (1-\alpha)/3$，且 $\Delta(B_w) < -0.016826$；
 4. 若 $s_w=0, p_w \ge 1, r_w \ge 1$：$c_w \le (1-\alpha)/2$，且 $\Delta(B_w) < +0.051864$（精确上确界 $< +0.051643$）；当 $d_w = 3$ 时三种构型 $(p_w,k_w,r_w) \in \{(1,2,1),(1,2,2),(2,1,1)\}$ 分别满足 $\Delta(B_w) < -0.004900$、$< +0.042951$ 与 $< +0.047477$。
 
-*证明*：剥离 $p_w-1$ 个反对称 $P_2$ 模与（$s_w\ge 1$ 时）$s_w-1$ 个零特征值叶模后，对称子空间裂解为两个 $2\times 2$ 块 $A_1, A_2$（$s_w=0$ 时 $A_2$ 退化为 $1\times 1$ 元 $(1+\alpha)/2$），其行列式满足 $\det A_1 = \frac{\beta+c_w}{2},\; \det A_2 = \frac{\beta}{2}$，由 $\operatorname{tr}(A^{1/2}) = \sqrt{\operatorname{tr}A + 2\sqrt{\det A}}$ 得 (3.1)。
+*证明*：剥离 $p_w-1$ 个反对称 $P_2$ 模与（$s_w\ge 1$ 时）$s_w-1$ 个零特征值叶模后，对称子空间裂解为两个 $2\times 2$ 块 $A_1, A_2$（$s_w=0$ 时 $A_2$ 退化为 $1\times 1$ 元 $(1+\alpha)/2$），其行列式满足 $\det A_1 = \frac{\beta+c_w}{2},\; \det A_2 = \frac{\beta}{2}$，由 $\mathrm{tr}(A^{1/2}) = \sqrt{\mathrm{tr}A + 2\sqrt{\det A}}$ 得 (3.1)。
 - 对 (1) 中 $p_w \ge 1, s_w = 1$：点 $(\alpha,\beta)$ 位于凸三角形 $\Omega = \{0 \le \beta \le \frac13,\; \beta \le \alpha \le 1-2\beta\}$，$c_w \le \gamma(1-\alpha-\beta)$（$\gamma \in \{\frac13,\frac12\}$）。因两个根号内的被开方函数 $h_1, h_2$ 均为“仿射函数 + 非负仿射函数的平方根”，故在 $\Omega$ 上非负且凹，从而 $\sqrt{h_1}+\sqrt{h_2}$ 在 $\Omega$ 上**联合凹**。在顶点 $(\frac13,\frac13)$ 处，沿两条内向边方向 $v_1=(-1,-1)$ 与 $v_2=(2,-1)$ 求导，$h_1, h_2$ 的方向导数均严格为负，由凹性知全局最大值精确在 $(\alpha,\beta)=(\frac13,\frac13)$（即 $d_w=3, p_w=s_w=k_w=1$）处取到，分别等于 $\sqrt{\frac{10}{9}+\frac{2\sqrt{2}}{3}}+\sqrt{1+\sqrt{\frac23}}-2\sqrt{2} < -0.047502$（$r_w=0$）与 $\sqrt{\frac{13}{6}}+\sqrt{1+\sqrt{\frac23}}-2\sqrt{2} < -0.008692$（$r_w\ge 1$）。其余子情形（$p_w=0$ 或 $s_w\ge 2$）更低。
 - 对 (3)(4)：对任意 $\gamma > 0$，单变量函数 $F_\gamma(\alpha) := \sqrt{\frac{1+\alpha}{2}} + \sqrt{\frac{1+\alpha}{2}+\gamma(1-\alpha)+\sqrt{2\gamma(1-\alpha)}} - \frac{3}{\sqrt{2}}$ 在 $[0,1]$ 上**严格凹**，故对任意 $\alpha_0 \in (0,1)$ 恒有切线不等式 $F_\gamma(\alpha) \le F_\gamma(\alpha_0) + F'_\gamma(\alpha_0)(\alpha-\alpha_0)$。取有理点 $\alpha_0 = \frac{14}{19}$（$\gamma=\frac13$）与 $\alpha_0 = \frac{13}{24}$（$\gamma=\frac12$）直接核算即证 $F_{1/3}(\alpha) < -0.016826$ 与 $F_{1/2}(\alpha) < +0.051864$。$\square$
 
@@ -110,7 +110,7 @@ $$\Delta(B_w) = \begin{cases}
 2. 内部路径 $P_L^{\mathrm{int}}$ 存在子分块使 $L=1$ 时 $\Delta \le \frac{1}{\sqrt{3}}-\frac{1}{\sqrt{2}} < -0.129756$，$L \ge 2$ 时 $\Delta \le e_1(d_1)+e_1(d_2)-Q\lfloor(L-2)/4\rfloor < -0.123218$；环耳 $P_M^{\mathrm{cyc}}$（$M \ge 2$）满足 $\Delta \le 2e_1(d_w) - Q\lfloor(M-2)/4\rfloor < -0.123218$；
 3. 悬挂长链 $P_L^{\mathrm{pend}}$（$L \ge 3$）存在子分块使 $d_w=3$ 时 $\Delta < -0.032995$（$L=4$ 时 $< -0.049904$，$L=5$ 时 $< -0.144543$），$d_w \ge 4$ 时 $\Delta < -0.082690$（$L=4$ 时 $< -0.086449$，$L=5$ 时 $< -0.190961$）；对一切 $L \ge 6$，有 $\Delta \le e_1(d_w) + \Delta(T_5) - Q\lfloor(L-6)/4\rfloor$，其中 $\Delta(T_5) = \frac{\sqrt{5+2\sqrt{5}}}{2} + \frac{1+\sqrt{3}-5}{\sqrt{2}} < -0.064840$（故 $d_w=3$ 时 $< -0.126450$，$d_w\ge 4$ 时 $< -0.159574$）。
 
-*证明*：(1)(2) 直接由距离-2 块及两端单点块给出。对 (3)，由 Weyl 单调性只需算 $d_w \in \{3,4\}$：$L=3,4$ 由二分块拆解为二次根式闭式；$L=5$ 的 $3\times 3$ 块 $O_3(a_d)$ 满足严格凸多项式判据 $\operatorname{tr}(O_3^{1/2}) < s_0 \iff (s_0^2-T)^2 - 8\sqrt{D}\,s_0 - 4S_2 > 0$（$s_0 > \sqrt{T}$），代入有理数 $s_0 = 1.852149$（$d_w=3$）与 $1.8057311$（$d_w=4$）直接验证即得；$L \ge 6$ 切出 $\{u_1\}$、内部四点块与独立于 $L, d_w$ 的 $5\times 5$ 尾块 $T_5$ 即证。$\square$
+*证明*：(1)(2) 直接由距离-2 块及两端单点块给出。对 (3)，由 Weyl 单调性只需算 $d_w \in \{3,4\}$：$L=3,4$ 由二分块拆解为二次根式闭式；$L=5$ 的 $3\times 3$ 块 $O_3(a_d)$ 满足严格凸多项式判据 $\mathrm{tr}(O_3^{1/2}) < s_0 \iff (s_0^2-T)^2 - 8\sqrt{D}\,s_0 - 4S_2 > 0$（$s_0 > \sqrt{T}$），代入有理数 $s_0 = 1.852149$（$d_w=3$）与 $1.8057311$（$d_w=4$）直接验证即得；$L \ge 6$ 切出 $\{u_1\}$、内部四点块与独立于 $L, d_w$ 的 $5\times 5$ 尾块 $T_5$ 即证。$\square$
 
 **定理 3.3（渐近精确普适上界与多枢纽定量定理）** 设 $G$ 为 $n \ge 2$ 阶连通简单图：
 - (a) 对一切 $n \ge 5$（及 $n=3$）恒有 $\mathrm{RE}(G) < \dfrac{n}{\sqrt{2}}$；在全体连通简单图中，仅 $K_2$ 与 $P_4$ 满足 $\mathrm{RE}(G) \ge n/\sqrt{2}$。
@@ -143,12 +143,12 @@ $$\Delta(B_w) = \begin{cases}
 
 *证明要点*：
 - **第 1 步（$n=4$ 与广义星图 $q=c=0$）**：$n=4$ 仅有 $K_{1,3}$ 与 $\mathrm{Paw}$；$q=c=0, p\ge 1, s=1$ 在 $p \ge 6$ 时由单调性严格小于目标极值，$2 \le p \le 5$ 共 4 个图由区间算术认证（最紧差值在 $S_2+K_1$ 处为 $-0.005358$）。
-- **第 2 步（秩 2 Ky Fan 星切割与解析截断）**：对 $q+c \ge 1, p \ge 1$，切断 $w$ 至非 $P_2$ 附件 $F$ 的差阵精确核范数为 $\|\Delta\|_* = 2\sqrt{1-\sqrt{p/d_w}+s/(2d_w)}$。直接代入验证被切悬挂链特征向量 $v_r^{(j)} = \sin(r\theta_j)$、$v_L^{(j)} = \frac{1}{\sqrt{2}}\sin(L\theta_j)$（$\theta_j = \frac{(2j-1)\pi}{2L}$），得 $\mathrm{RE}_{\mathrm{cut}}(P_L) = \cot\frac{\pi}{2L}$（奇 $L$）或 $\frac{1}{\sin(\pi/(2L))}$（偶 $L$）。利用恒等式 $\frac{1}{\sqrt{2}} = \frac{\sqrt{2}-1}{2} + \frac12$ 得 $\operatorname{SAVING}(F) \ge \frac{\sqrt{2}-1}{2}k + \frac12 s$，而 $\|\Delta\|_* < 2 + \frac12 s$，两项中的 $\frac12 s$ **精确抵消**，从而对一切 $k \ge \frac{3\sqrt{2}}{\sqrt{2}-1} = 6+3\sqrt{2} \approx 10.2426$（即 **$k \ge 11$**，无论奇偶阶）一步解析证毕！对 $p=0$，当 $k \ge 8$ 时或有 $s \ge 3$，或有 $q+c \ge 3$（每支节省 $> 0.082690$），同样一步解析证毕。
+- **第 2 步（秩 2 Ky Fan 星切割与解析截断）**：对 $q+c \ge 1, p \ge 1$，切断 $w$ 至非 $P_2$ 附件 $F$ 的差阵精确核范数为 $\|\Delta\|_* = 2\sqrt{1-\sqrt{p/d_w}+s/(2d_w)}$。直接代入验证被切悬挂链特征向量 $v_r^{(j)} = \sin(r\theta_j)$、$v_L^{(j)} = \frac{1}{\sqrt{2}}\sin(L\theta_j)$（$\theta_j = \frac{(2j-1)\pi}{2L}$），得 $\mathrm{RE}_{\mathrm{cut}}(P_L) = \cot\frac{\pi}{2L}$（奇 $L$）或 $\frac{1}{\sin(\pi/(2L))}$（偶 $L$）。利用恒等式 $\frac{1}{\sqrt{2}} = \frac{\sqrt{2}-1}{2} + \frac12$ 得 $\mathrm{SAVING}(F) \ge \frac{\sqrt{2}-1}{2}k + \frac12 s$，而 $\|\Delta\|_* < 2 + \frac12 s$，两项中的 $\frac12 s$ **精确抵消**，从而对一切 $k \ge \frac{3\sqrt{2}}{\sqrt{2}-1} = 6+3\sqrt{2} \approx 10.2426$（即 **$k \ge 11$**，无论奇偶阶）一步解析证毕！对 $p=0$，当 $k \ge 8$ 时或有 $s \ge 3$，或有 $q+c \ge 3$（每支节省 $> 0.082690$），同样一步解析证毕。
 - **第 3 步（$1 \le k \le 10$ 的完备区间分支定界）**：对余下 150 个 $(s,q,c)$ 族（$q+c\ge 1$），由 $\|\Delta\|_*$ 关于 $p$ 严格递减得显式有限上界 $p \le 226$，并利用线性尾下界（斜率 $\frac{1}{\sqrt{2}}-\frac{2}{\pi} > 0.0704$）与引理 3.2 的四点块单调上包络严格终止长度搜索。在 [verify_paper_theorems.py](./verify_paper_theorems.py) 中以向外舍入区间算术执行完备分支定界后，除等号图 $T(2,2,3)$ 外仅剩 **124** 个有限图，经引理 A.1 全部严格认证满足 $\mathrm{RE}(G) \le \mathrm{RE}(\text{ref}) - 0.007182$。$\square$
 
 **定理 5.2（全体细分双太阳图）** 对一切 $p_1, p_2 \ge 1$ 与 $L \ge 0$，$DS_{p_1,p_2}^{(L)}$ 满足猜想 1.2，且当 $L \ge 1$ 或 $|p_1-p_2| \ge 2$ 时不等式严格成立。
 
-*证明*：$L=0,1$ 见定理 2.3；$L \ge 2$ 且 $\min(p_1,p_2)=1$ 归于定理 5.1。对 $p_1,p_2 \ge 2, L \ge 2$，构造不交**合并块** $\widetilde{B}_{w_1} = B_{w_1}\cup\{u_1\}$ 与 $\widetilde{B}_{w_2} = B_{w_2}\cup\{u_L\}$。剥离 $p-1$ 个反对称模后，对称商空间裂解为两个 $2\times 2$ 块 $B_A, B_B$，其中 $\operatorname{tr}B_B = \frac54$ 为常数且 $\det B_B = \frac14 + \frac{1}{8(p+1)}$ 中二次项恒等消去，给出**精确根式闭式上界**：
+*证明*：$L=0,1$ 见定理 2.3；$L \ge 2$ 且 $\min(p_1,p_2)=1$ 归于定理 5.1。对 $p_1,p_2 \ge 2, L \ge 2$，构造不交**合并块** $\widetilde{B}_{w_1} = B_{w_1}\cup\{u_1\}$ 与 $\widetilde{B}_{w_2} = B_{w_2}\cup\{u_L\}$。剥离 $p-1$ 个反对称模后，对称商空间裂解为两个 $2\times 2$ 块 $B_A, B_B$，其中 $\mathrm{tr}B_B = \frac54$ 为常数且 $\det B_B = \frac14 + \frac{1}{8(p+1)}$ 中二次项恒等消去，给出**精确根式闭式上界**：
 $$\Delta(\widetilde{B}_w) \le m(p) := \sqrt{1 + \frac{1}{\sqrt{p+1}}} + \sqrt{\frac{5}{4} + \sqrt{1 + \frac{1}{2(p+1)}}} - 2\sqrt{2}.$$
 由表达式直接看出 $m(p)$ 关于 $p$ **严格递减**（$m(2) < -0.046026,\; m(6) < -0.142905,\; m(14) < -0.201232$），配合内部四点块一步覆盖所有 $p_1,p_2 \ge 6$、所有 $p_2 \ge 14$ 及所有 $L \ge 10$；余下 **80** 个有限三元组经引理 A.1 区间认证全部满足 $\mathrm{RE}(DS_{p_1,p_2}^{(L)}) < \mathrm{RE}(\text{ref}) - 0.1368$。$\square$
 
@@ -168,7 +168,7 @@ $$\Delta(\widetilde{B}_w) \le m(p) := \sqrt{1 + \frac{1}{\sqrt{p+1}}} + \sqrt{\f
 
 ### 附录 A：基于极分解与 Hoffman–Wielandt 定理的核范数区间证书
 
-**引理 A.1** 设 $R$ 为满足 $\|R\|_2 \le 1$ 的 $n$ 阶实对称矩阵。对任意实矩阵 $\tilde{V} \in \mathbb{R}^{n\times n}$ 与对角阵 $\tilde{\Lambda} = \operatorname{diag}(\tilde{\lambda}_1,\dots,\tilde{\lambda}_n)$，若正交缺陷 $\epsilon_2 := \|\tilde{V}^\top\tilde{V}-I\|_F < 1$，记残差 $\epsilon_1 := \|R\tilde{V}-\tilde{V}\tilde{\Lambda}\|_F$，则
+**引理 A.1** 设 $R$ 为满足 $\|R\|_2 \le 1$ 的 $n$ 阶实对称矩阵。对任意实矩阵 $\tilde{V} \in \mathbb{R}^{n\times n}$ 与对角阵 $\tilde{\Lambda} = \mathrm{diag}(\tilde{\lambda}_1,\dots,\tilde{\lambda}_n)$，若正交缺陷 $\epsilon_2 := \|\tilde{V}^\top\tilde{V}-I\|_F < 1$，记残差 $\epsilon_1 := \|R\tilde{V}-\tilde{V}\tilde{\Lambda}\|_F$，则
 $$\left|\|R\|_* - \sum_{i=1}^n |\tilde{\lambda}_i|\right| \le \sqrt{n}\,\Big(\epsilon_1 + \big(1 + \max_i |\tilde{\lambda}_i|\big)\epsilon_2\Big).$$
 
 在 [verify_paper_theorems.py](./verify_paper_theorems.py) 中，全部矩阵乘法与范数上界均通过 IEEE-754 `nextafter` 向外舍入区间算术计算，对文中全部 **235** 个有限剩余非极值图给出的区间宽度均 $\le 2.10\times 10^{-12}$，最小极值间隙 $+0.005358$（$S_2+K_1$）超过区间误差宽度逾 $9$ 个数量级。
