@@ -14,7 +14,9 @@
 
 For a simple connected graph $G = (V, E)$ on $n \ge 2$ vertices with vertex degrees $d_1, \dots, d_n$, the **Randić matrix** is the symmetric normalized adjacency matrix $R(G) = D(G)^{-1/2} A(G) D(G)^{-1/2}$, and its **Randić energy** (identically equal to the normalized Laplacian energy) is the nuclear norm
 
-$$\mathrm{RE}(G) = \|R(G)\|_* = \sum_{i=1}^n |\rho_i|.$$
+$$
+\mathrm{RE}(G) = \lVert R(G) \rVert_* = \sum_{i=1}^n \lvert \rho_i \rvert.
+$$
 
 In 2014, **Gutman, Furtula, and Bozkurt** conjectured that among all connected simple graphs of order $n \ge 4$, $\mathrm{RE}(G)$ is uniquely maximized by the sun graph $S_{(n-1)/2}$ when $n$ is odd and by the balanced double sun $DS_{\lfloor(n-2)/4\rfloor,\lceil(n-2)/4\rceil}$ when $n$ is even.
 
@@ -35,13 +37,13 @@ This repository provides:
 | **Theorem 2.3(b)** | Exact radical closed-form for $\mathrm{RE}(DS_{p,q}^{(1)})$ and strict GFB bound | [`DoubleSunsExact.lean`](./RandicEnergy/DoubleSunsExact.lean): `randicEnergy_subdividedDoubleSun_one`, `gfbStrict_subdividedDoubleSun_one` | ✓ |
 | **Lemmas 3.1 & 3.2** | Canonical block partition, exact hub-block formula $\Delta(B_w)$, and chain-block bounds | [`BlockDecomp.lean`](./RandicEnergy/BlockDecomp.lean), [`HubAndPathBlocks.lean`](./RandicEnergy/HubAndPathBlocks.lean) | ✓ |
 | **Theorem 3.3(a)** | **Universal sharp upper bound**: $\mathrm{RE}(G) < n/\sqrt{2}$ for all connected $G$ ($n = 3$ or $n \ge 5$); $K_2$ and $P_4$ are the sole exceptions | [`UniversalBound.lean`](./RandicEnergy/UniversalBound.lean): `randicEnergy_lt_div_sqrt2`, `randicEnergy_lt_div_sqrt2_iff_not_K2_P4` | ✓ |
-| **Theorem 3.3(b)** | **Multi-hub bound**: $\mathrm{RE}(G) \le n/\sqrt{2} - 0.014132\,\lvert V_{\ge 3}(G) \rvert$ for $\lvert V_{\ge 3}(G) \rvert \ge 2$ | [`UniversalBound.lean`](./RandicEnergy/UniversalBound.lean): `randicEnergy_multihub_le` | ✓ |
+| **Theorem 3.3(b)** | **Multi-hub bound**: $\mathrm{RE}(G) \le n/\sqrt{2} - 0.014132 \thinspace \lvert V_{\ge 3}(G) \rvert$ for $\lvert V_{\ge 3}(G) \rvert \ge 2$ | [`UniversalBound.lean`](./RandicEnergy/UniversalBound.lean): `randicEnergy_multihub_le` | ✓ |
 | **Corollary 3.4(a)** | Strict GFB conjecture for all connected graphs with $\lvert V_{\ge 3}(G) \rvert \ge 9$ (odd $n$) or $\ge 18$ (even $n$) | [`UniversalBound.lean`](./RandicEnergy/UniversalBound.lean): `gfbStrict_of_hubCount_odd`, `gfbStrict_of_hubCount_even` | ✓ |
 | **Corollary 3.4(b)** | Strict GFB conjecture for all connected **chemical graphs** ($\Delta(G) \le 4$) of order $n \ge 130$ | [`ChemicalGraphs.lean`](./RandicEnergy/ChemicalGraphs.lean): `gfbStrict_of_chemicalGraph` | ✓ |
 | **Theorem 4.1** | Strict GFB conjecture for all connected graphs ($n \ge 4$) with **no $(1,2)$-edges** (including all $\delta(G) \ge 2$); proved purely analytically in Lean 4 including all lollipops $L_{m,1}$ | [`No12Edges.lean`](./RandicEnergy/No12Edges.lean): `gfbStrict_of_hasNo12Edge`, `gfbStrict_of_minDegree_ge_two` | ✓ |
-| **Lemma A.1** | Contraction bound $\|R(G)\|_2 \le 1$ and polar / Hoffman–Wielandt nuclear-norm certificate | [`Certify.lean`](./RandicEnergy/Certify.lean): `randicMatrix_isContraction`, `randicEnergy_polar_certificate` | ✓ |
+| **Lemma A.1** | Contraction bound $\lVert R(G) \rVert_2 \le 1$ and polar / Hoffman–Wielandt nuclear-norm certificate | [`Certify.lean`](./RandicEnergy/Certify.lean): `randicMatrix_isContraction`, `randicEnergy_polar_certificate` | ✓ |
 | **Theorem 5.1** | Complete GFB conjecture for all **one-hub graphs** ($\lvert V_{\ge 3}(G) \rvert = 1$) via rank-2 Ky Fan star-cuts & interval branch-and-bound | Paper + interval certificate (124 residual graphs + $T(2,2,3)$) | ✓ |
-| **Theorem 5.2** | Complete GFB conjecture for all **$L$-subdivided double suns** $DS_{p,q}^{(L)}$ ($p, q \ge 1, L \ge 0$) | $L = 0, 1$ formalized in [`DoubleSunsExact.lean`](./RandicEnergy/DoubleSunsExact.lean); $L \ge 2$ proved in paper + interval certificate (80 residual triples) | ✓ |
+| **Theorem 5.2** | Complete GFB conjecture for all $L$-**subdivided double suns** $DS_{p,q}^{(L)}$ ($p, q \ge 1, L \ge 0$) | $L = 0, 1$ formalized in [`DoubleSunsExact.lean`](./RandicEnergy/DoubleSunsExact.lean); $L \ge 2$ proved in paper + interval certificate (80 residual triples) | ✓ |
 
 ---
 
@@ -53,7 +55,7 @@ This repository provides:
 | [`RandicEnergy/AnalyticBounds.lean`](./RandicEnergy/AnalyticBounds.lean) | 667 | Analytic radical enclosures, concavity tangents, cubic & trig bounds |
 | [`RandicEnergy/Defs.lean`](./RandicEnergy/Defs.lean) | 306 | Randić matrix, nuclear norm, graph families, GFB conjecture definitions |
 | [`RandicEnergy/SpectralTools.lean`](./RandicEnergy/SpectralTools.lean) | 907 | Hansen–Pedersen block inequality, Ky Fan triangle inequality, Weyl monotonicity |
-| [`RandicEnergy/Certify.lean`](./RandicEnergy/Certify.lean) | 400 | Contraction bound $\|R(G)\|_2 \le 1$ and Hoffman–Wielandt / polar certificate |
+| [`RandicEnergy/Certify.lean`](./RandicEnergy/Certify.lean) | 400 | Contraction bound $\lVert R(G) \rVert_2 \le 1$ and Hoffman–Wielandt / polar certificate |
 | [`RandicEnergy/PathsCycles.lean`](./RandicEnergy/PathsCycles.lean) | 995 | Exact closed-form spectra and asymptotic bounds for $C_m$ and $P_n$ |
 | [`RandicEnergy/DoubleSuns.lean`](./RandicEnergy/DoubleSuns.lean) | 399 | Bipartite nuclear norm and antisymmetric $P_2$-branch projector |
 | [`RandicEnergy/P2Peel.lean`](./RandicEnergy/P2Peel.lean) | 1,225 | Isomorphism invariance, $P_2$-peeling infrastructure, exact $\mathrm{RE}(S_p)$ |
