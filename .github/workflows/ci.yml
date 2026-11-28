@@ -1,0 +1,54 @@
+name: Verify Lean 4 Proof & Interval Certificates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lean-build:
+    name: Lean 4 Formalization Build & Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for zero sorry / admit / custom axioms
+        run: |
+          if grep -rnE '\b(sorry|admit|axiom)\b' RandicEnergy.lean RandicEnergy/; then
+            echo "Found forbidden sorry/admit/axiom!"
+            exit 1
+          fi
+
+      - name: Build Lean 4 project with lean-action
+        uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: true
+
+      - name: Audit axioms of all headline theorems
+        run: |
+          OUT=$(lake env lean CheckAxioms.lean)
+          echo "$OUT"
+          if echo "$OUT" | grep -E "sorryAx|trustCompiler|ofReduceBool"; then
+            echo "Unexpected axiom detected!"
+            exit 1
+          fi
+
+  python-interval-cert:
+    name: Python Outward-Rounded Interval Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install NumPy
+        run: pip install numpy
+
+      - name: Run interval-certified verification script
+        run: python verify_paper_theorems.py

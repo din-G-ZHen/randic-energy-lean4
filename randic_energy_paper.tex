@@ -1,0 +1,581 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\geometry{margin=2.5cm}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\RE}{RE}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\nullity}{null}
+
+\title{\textbf{A Sharp Asymptotic Upper Bound for the Randi\'c Energy of Connected Graphs and Partial Resolution of the Gutman--Furtula--Bozkurt Conjecture}}
+
+\author{
+  Beiluoshimen\\
+  \small \texttt{2149317743@qq.com}\\[4pt]
+  \small Manuscript prepared for submission to \textit{Linear Algebra and its Applications} / \textit{MATCH}\\
+  \small (Lean~4 formalization: \texttt{RandicEnergy}; interval-certified verification: \texttt{verify\_paper\_theorems.py})
+}
+
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $G$ be a simple connected graph of order $n \ge 2$ with vertex degrees $d_1, \dots, d_n$. The \emph{Randi\'c matrix} $R(G) = D(G)^{-1/2} A(G) D(G)^{-1/2}$ has $(i,j)$-entry $(d_i d_j)^{-1/2}$ if $i \sim j$ and $0$ otherwise, and its \emph{Randi\'c energy} $\RE(G) = \sum_{i=1}^n |\rho_i|$ (which coincides with the normalized Laplacian energy) is a central spectral invariant in mathematical chemistry. In 2014, Gutman, Furtula, and Bozkurt conjectured that among all connected graphs of order $n$, $\RE(G)$ is uniquely maximized by the sun graph $S_{(n-1)/2}$ for odd $n$ and by the balanced double sun $DS_{\lfloor(n-2)/4\rfloor,\lceil(n-2)/4\rceil}$ for even $n$.
+
+In this paper, we introduce a unified framework combining the Hansen--Pedersen operator-concave block trace inequality on $R(G)^2$, graph discharging, exact quotient spectral reductions, and rank-$2$ Ky Fan star-cuts. All continuous optimization bounds are established analytically via concavity and exact radical identities, while all finite residual graph checks are rigorously certified in outward-rounded IEEE-754 interval arithmetic via a polar/Hoffman--Wielandt enclosure. We establish five main results:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \textbf{Universal asymptotically sharp upper bound}: For every connected simple graph $G$ of order $n \ge 5$ (and $n=3$), $\RE(G) < n/\sqrt{2}$, with $K_2$ and $P_4$ being the sole exceptions among all connected graphs. The leading constant $1/\sqrt{2}$ is asymptotically exact.
+  \item \textbf{Quantitative multi-hub bound}: Writing $V_{\ge 3}(G) = \{v \in V(G) : d_v \ge 3\}$, every connected graph with $|V_{\ge 3}(G)| \ge 2$ satisfies $\RE(G) \le n/\sqrt{2} - 0.014132\,|V_{\ge 3}(G)|$. Consequently, the Gutman--Furtula--Bozkurt conjecture holds strictly for all connected graphs with $|V_{\ge 3}(G)| \ge 9$ (odd $n$) or $|V_{\ge 3}(G)| \ge 18$ (even $n$), as well as for all connected chemical graphs ($\Delta(G) \le 4$) of order $n \ge 130$.
+  \item \textbf{Graphs without $(1,2)$-edges}: Using an exact degree-variance identity for $2R_{-1}(G)$, we prove the conjecture for all connected graphs of order $n \ge 4$ having no edge between a vertex of degree $1$ and a vertex of degree $2$---a class containing all graphs with minimum degree $\delta(G) \ge 2$ (fullerenes, benzenoid hydrocarbons, regular graphs) and all methyl-substituted polycyclic skeletons.
+  \item \textbf{All one-hub graphs ($|V_{\ge 3}(G)| = 1$)}: We completely prove the conjecture for every connected graph with a single vertex of degree at least $3$ (covering all odd- and even-order starlike trees and all one-hub bouquets of cycles and pendant paths), generalizing the odd-order starlike tree theorem of Allem, Molina, and Pastine (2019).
+  \item \textbf{Double suns and subdivided double suns}: We derive exact closed-form radical formulas for $\RE(DS_{p,q})$, $\RE(DS_{p,q}^{(1)})$, and merged hub-endpoint blocks, proving uniqueness of balanced double suns and completely proving the conjecture for all subdivided double suns $DS_{p,q}^{(L)}$ ($p,q \ge 1$, $L \ge 0$).
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Keywords:} Randi\'c energy; normalized Laplacian energy; Gutman--Furtula--Bozkurt conjecture; Hansen--Pedersen inequality; discharging method; chemical graphs.\\
+\noindent\textbf{MSC 2020:} 05C50, 05C92, 15A18, 92E10.
+\end{abstract}
+
+%==============================================================================
+\section{Introduction}
+%==============================================================================
+
+Molecular topological descriptors rooted in graph spectra play a foundational role in mathematical chemistry, bridging H\"uckel molecular orbital theory and algebraic graph theory \cite{Gutman1978,Randic1975}. For a simple graph $G = (V, E)$ on $n$ vertices without isolated vertices, let $A(G)$ be its adjacency matrix and $D(G) = \operatorname{diag}(d_1, \dots, d_n)$ its degree matrix. The \emph{Randi\'c matrix} of $G$ is the symmetric normalized adjacency matrix
+\[
+  R(G) = D(G)^{-1/2} A(G) D(G)^{-1/2}, \qquad
+  R(G)_{ij} = \begin{cases} \dfrac{1}{\sqrt{d_i d_j}}, & \text{if } ij \in E(G), \\ 0, & \text{otherwise.} \end{cases}
+\]
+Let $\rho_1 \ge \rho_2 \ge \dots \ge \rho_n$ denote the eigenvalues of $R(G)$. The \emph{Randi\'c energy} of $G$ is defined as the nuclear (trace) norm
+\[
+  \RE(G) = \|R(G)\|_* = \sum_{i=1}^n |\rho_i|.
+\]
+Since the symmetric normalized Laplacian is $\mathcal{L}(G) = I - R(G)$, the Randi\'c energy coincides identically with the \emph{normalized Laplacian energy} $\mathcal{E}_{\mathcal{L}}(G) = \sum_{i=1}^n |\lambda_i(\mathcal{L}) - 1|$ introduced and studied by Cavers, Fallat, and Kirkland \cite{Cavers2010}.
+
+While disconnected graphs without isolated vertices achieve $\RE(G) \le 2\lfloor n/2 \rfloor$ with equality for $m K_2$ \cite{Cavers2010}, imposing \emph{connectivity} dramatically reduces the attainable Randi\'c energy. To describe the conjectured extremal structures, recall two families of trees introduced by Gutman, Furtula, and Bozkurt \cite{Gutman2014}:
+\begin{definition}
+  For $p \ge 1$, the \emph{$p$-sun} $S_p$ is the starlike tree of odd order $n = 2p+1$ obtained by subdividing every edge of the star $K_{1,p}$ once (equivalently, attaching $p$ pendant paths of length $2$ to a single central hub). For $p, q \ge 0$ with $p+q \ge 1$, the \emph{$(p,q)$-double sun} $DS_{p,q}$ is the tree of even order $n = 2(p+q+1)$ obtained by joining the central hubs of $S_p$ and $S_q$ by a single edge; it is \emph{balanced} if $|p-q| \le 1$. More generally, for $L \ge 0$, the \emph{$L$-subdivided double sun} $DS_{p,q}^{(L)}$ of order $n = 2(p+q+1)+L$ is obtained by replacing the central hub-to-hub edge of $DS_{p,q}$ with a path of $L$ internal vertices of degree $2$.
+\end{definition}
+
+It is elementary that $\RE(S_p) = 2 + \sqrt{2}(p-1) = 2 + (n-3)/\sqrt{2}$. Based on structural analysis and extensive computational searches, Gutman, Furtula, and Bozkurt posed the following central conjecture \cite{Gutman2014}:
+
+\begin{conjecture}[Gutman--Furtula--Bozkurt, 2014 \cite{Gutman2014}]\label{conj:GFB}
+  Let $G$ be a connected simple graph of order $n \ge 4$.
+  \begin{enumerate}[label=(\alph*),nosep]
+    \item If $n$ is odd, then $\RE(G) \le \RE(S_{(n-1)/2}) = 2 + \dfrac{n-3}{\sqrt{2}}$.
+    \item If $n$ is even, then $\RE(G) \le \RE\big(DS_{\lfloor(n-2)/4\rfloor,\lceil(n-2)/4\rceil}\big)$.
+  \end{enumerate}
+\end{conjecture}
+
+Over the past decade, Conjecture~\ref{conj:GFB} has been confirmed only for restricted subclasses of trees, notably odd-order starlike trees (Allem, Molina, and Pastine \cite{Allem2019}) and odd-order generalized double suns (Gao \cite{Gao2022}). To our knowledge, even the universal upper bound $\RE(G) < n/\sqrt{2}$ ($n \ge 5$) across all connected graphs had not been established: standard Cauchy--Schwarz bounds via the general Randi\'c index $R_{-1}(G) = \sum_{uv \in E} (d_u d_v)^{-1} = \frac{1}{2}\tr(R(G)^2)$ yield only $\RE(G) \le \sqrt{2n R_{-1}(G)} \le n$ for general connected graphs and $\RE(T) \le \sqrt{15/28}\,n \approx 0.7319\,n$ for trees \cite{Cavers2010}, failing to reach $1/\sqrt{2} \approx 0.7071$ because multi-hub trees can satisfy $R_{-1}(T) > (n+1)/4$.
+
+In this work, we overcome the $R_{-1}$-trace barrier by passing from scalar trace bounds to \emph{operator-concave block trace inequalities} on $R(G)^2$, paired with a discharging argument across degree-$2$ paths and rank-$2$ Ky Fan star-cuts. Our main results establish the asymptotically sharp universal upper bound $\RE(G) < n/\sqrt{2}$ ($n \ge 5$) without any computer assistance, and settle Conjecture~\ref{conj:GFB} across broad infinite classes of molecular and general graphs.
+
+%==============================================================================
+\section{Preliminaries and Exact Formulas for Double Suns}
+%==============================================================================
+
+We collect three standard matrix inequalities (see \cite{Bhatia1997,HansenPedersen1982,HornJohnson2013}):
+\begin{lemma}[Spectral tools]\label{lem:tools}
+  Let $A, B$ be real symmetric $n \times n$ matrices and $M \succeq 0$ be positive semidefinite.
+  \begin{enumerate}[label=(\roman*),nosep]
+    \item \emph{(Hansen--Pedersen / Rotfel'd block inequality \cite{HansenPedersen1982})} For any partition $V = \bigsqcup_{j=1}^r B_j$ of $\{1, \dots, n\}$,
+    \[
+      \tr(M^{1/2}) \le \sum_{j=1}^r \tr\!\Big(\big(M_{B_j, B_j}\big)^{1/2}\Big),
+    \]
+    where $M_{B, B}$ denotes the principal submatrix indexed by $B$.
+    \item \emph{(Ky Fan nuclear-norm triangle inequality)} $\|A + B\|_* \le \|A\|_* + \|B\|_*$.
+    \item \emph{(Weyl monotonicity)} If $0 \preceq M_1 \preceq M_2$, then $\tr(M_1^{1/2}) \le \tr(M_2^{1/2})$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  For (i), let $P_j$ be the orthogonal projection onto $\mathbb{R}^{B_j}$, so $\sum_j P_j = I$. Since $f(t) = t^{1/2}$ is operator concave on $[0, \infty)$ with $f(0) = 0$, the Hansen--Pedersen Jensen inequality \cite[Theorem~2.1]{HansenPedersen1982} yields $P_j M^{1/2} P_j \preceq (P_j M P_j)^{1/2}$. Taking traces and summing over $j$ gives $\tr(M^{1/2}) = \sum_j \tr(P_j M^{1/2} P_j) \le \sum_j \tr((M_{B_j,B_j})^{1/2})$. Parts (ii) and (iii) are standard \cite{Bhatia1997,HornJohnson2013}.
+\end{proof}
+
+Note that for every connected graph $G$ on $n \ge 2$ vertices, $\rho_1(R(G)) = 1$ (with eigenvector $D^{1/2}\mathbf{1}$), $\|R(G)\|_2 = 1$, $\tr(R(G)^2) = 2 R_{-1}(G)$, and $\RE(G) = \tr((R(G)^2)^{1/2})$. Furthermore, if $G$ is a path $P_n$ or cycle $C_n$, its Randi\'c spectrum is completely explicit:
+
+\begin{lemma}[Paths and cycles]\label{lem:PC}
+  For all $m \ge 3$, setting $r = \lfloor(m-1)/4\rfloor$,
+  \[
+    \RE(C_m) = \sum_{k=0}^{m-1} \left|\cos\frac{2\pi k}{m}\right| = \frac{2\sin\!\big((2r+1)\pi/m\big)}{\sin(\pi/m)} \le \frac{2}{\sin(\pi/m)} < \frac{2m}{\pi} + 1,
+  \]
+  with equality in $\RE(C_m) \le 2/\sin(\pi/m)$ if and only if $m \equiv 2 \pmod 4$. For all $n \ge 3$,
+  \[
+    \RE(P_n) = \sum_{k=0}^{n-1} \left|\cos\frac{k\pi}{n-1}\right| = 1 + \frac{1}{2}\RE(C_{2n-2}) \le 1 + \frac{1}{\sin\!\big(\pi/(2n-2)\big)} < \frac{2n}{\pi} + 1.
+  \]
+  Consequently, $\RE(C_n) < n/\sqrt{2}$ and $\RE(P_n) < n/\sqrt{2}$ for all $n \ge 5$ (and $n=3$), and both are strictly less than $4 + (n-6)/\sqrt{2}$ for all $n \ge 18$.
+\end{lemma}
+
+\begin{proof}
+  For $C_m$, $R(C_m) = \frac{1}{2}A(C_m)$ has eigenvalues $\cos(2\pi k/m)$ ($0 \le k \le m-1$). Since $\sum_{k=0}^{m-1}\cos(2\pi k/m) = 0$, the sum of $|\cos(2\pi k/m)|$ equals twice the sum over indices with $\cos(2\pi k/m) > 0$, namely $k \in \{-r, \dots, r\}$ modulo $m$ where $r = \lfloor(m-1)/4\rfloor$. By the Dirichlet kernel identity, $2\sum_{k=-r}^{r}\cos(2\pi k/m) = 2\sin((2r+1)\pi/m)/\sin(\pi/m) \le 2/\sin(\pi/m)$, with equality if and only if $(2r+1)/m = 1/2$, i.e., $m = 4r+2 \equiv 2 \pmod 4$. For $x = \pi/m \in (0, \pi/3]$, using $\sin x \ge x - x^3/6$ gives
+  \begin{equation}\label{eq:sin_tail}
+    \frac{1}{\sin x} - \frac{1}{x} \le \frac{x}{6 - x^2} \le \frac{\pi/3}{6 - \pi^2/9} < 0.214 < \frac{1}{2},
+  \end{equation}
+  so $2/\sin(\pi/m) < 2m/\pi + 1$. For $P_n$ ($n \ge 3$), $R(P_n)$ is similar to $D^{-1}A(P_n)$, which has eigenvectors $v_k(j) = \cos(k\pi j/(n-1))$ ($0 \le j \le n-1$) with eigenvalues $\cos(k\pi/(n-1))$, yielding $\RE(P_n) = 1 + \frac{1}{2}\RE(C_{2n-2}) < 1 + \frac{1}{2}(\frac{4n-4}{\pi} + 1) = \frac{2n}{\pi} + \frac{3}{2} - \frac{2}{\pi} < \frac{2n}{\pi} + 1$. For $n \ge 5$, $x = \pi/n \le \pi/5$ gives $x/(6-x^2) < 0.1122$, so $2/\sin(\pi/n) < 2n/\pi + 0.2244 < n/\sqrt{2}$ (as $(1/\sqrt{2} - 2/\pi) \cdot 5 > 0.352$); similarly, for $n \ge 6$, $1 + 1/\sin(\pi/(2n-2)) < 1 + \frac{2n-2}{\pi} + 0.1122 < n/\sqrt{2}$, while $\RE(P_5) = 2+\sqrt{2} < 5/\sqrt{2}$ and $\RE(P_3)=\RE(C_3)=2 < 3/\sqrt{2}$. Finally, $(1/\sqrt{2} - 2/\pi)n > 3\sqrt{2} - 3$ holds for all $n \ge 18$.
+\end{proof}
+
+We now establish exact closed-form formulas for $DS_{p,q}$ and $DS_{p,q}^{(1)}$, settling Conjecture~\ref{conj:GFB} within double suns and $1$-subdivided double suns.
+
+\begin{theorem}[Exact formulas for $DS_{p,q}$ and $DS_{p,q}^{(1)}$]\label{thm:DS_exact}
+  Let $p, q \ge 1$, and set $a = \frac{1}{p+1}$, $b = \frac{1}{q+1}$.
+  \begin{enumerate}[label=(\alph*)]
+    \item For the $(p,q)$-double sun $DS_{p,q}$ of even order $n = 2(p+q+1) \ge 6$,
+    \begin{equation}\label{eq:DS0}
+      \RE(DS_{p,q}) = 2\left(1 + \sqrt{1 + ab - \frac{1}{2}\big(\sqrt{a} - \sqrt{b}\big)^2}\right) + \sqrt{2}(p + q - 2).
+    \end{equation}
+    For fixed even $n \ge 6$, $\RE(DS_{p,q})$ is uniquely maximized when $|p-q| \le 1$. Moreover, for all even $n \ge 4$,
+    \begin{equation}\label{eq:DS_lb}
+      \RE\big(DS_{\lfloor(n-2)/4\rfloor,\lceil(n-2)/4\rceil}\big) > 4 + \frac{n-6}{\sqrt{2}} = \frac{n}{\sqrt{2}} - (3\sqrt{2} - 4).
+    \end{equation}
+    \item For the $1$-subdivided double sun $DS_{p,q}^{(1)}$ of odd order $n = 2(p+q)+3$,
+    \begin{equation}\label{eq:DS1}
+      \RE\big(DS_{p,q}^{(1)}\big) = 2\left(1 + \sqrt{1 + \sqrt{a + b - ab}}\right) + \sqrt{2}(p + q - 2) < \RE\big(S_{p+q+1}\big).
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (a) In $DS_{p,q}$, the $p$ identical pendant $P_2$-branches at hub $w_1$ decompose orthogonally into $p-1$ antisymmetric modes (each isomorphic to $P_2$ with edge weight $1/\sqrt{2}$, contributing $\sqrt{2}(p-1)$ to $\RE$) and one symmetric mode. Similarly, the $q$ branches at $w_2$ contribute $\sqrt{2}(q-1)$ from $q-1$ antisymmetric modes. On the remaining $6$-dimensional symmetric quotient subspace, $R(DS_{p,q})$ restricts to the adjacency matrix of a weighted path $P_6$ with edge weights
+  \[
+    e_1 = \frac{1}{\sqrt{2}},\quad e_2 = \sqrt{\frac{p}{2(p+1)}},\quad e_3 = \frac{1}{\sqrt{(p+1)(q+1)}},\quad e_4 = \sqrt{\frac{q}{2(q+1)}},\quad e_5 = \frac{1}{\sqrt{2}}.
+  \]
+  Being bipartite, this $6\times 6$ matrix has eigenvalues $\pm 1, \pm x_2, \pm x_3$ ($x_2, x_3 > 0$) satisfying $\det(xI - M_6) = x^6 - S_1 x^4 + S_2 x^2 - S_3 = 0$, where $S_1 = \sum_{i=1}^5 e_i^2 = 2 - \frac{a+b}{2} + ab$ and $S_3 = (e_1 e_3 e_5)^2 = \frac{ab}{4}$. Dividing by $x^2 - 1$ gives $x_2^2 + x_3^2 = S_1 - 1$ and $x_2 x_3 = \sqrt{S_3} = \frac{\sqrt{ab}}{2}$, whence
+  \[
+    (x_2 + x_3)^2 = (S_1 - 1) + 2 x_2 x_3 = 1 - \frac{a+b}{2} + ab + \sqrt{ab} = 1 + ab - \frac{1}{2}(\sqrt{a}-\sqrt{b})^2,
+  \]
+  proving \eqref{eq:DS0}. Writing $x = p+1$, $y = q+1$, $S = x+y = \frac{n}{2}+1 \ge 4$, and $t = (xy)^{-1/2}$, we obtain
+  \[
+    ab - \frac{1}{2}(\sqrt{a}-\sqrt{b})^2 = t - \frac{S-2}{2}t^2.
+  \]
+  This quadratic peaks at $t^* = \frac{1}{S-2}$, while AM--GM gives $t \ge t_{\min} = \frac{2}{S} \ge \frac{1}{S-2}$ for all $S \ge 4$. Hence the expression is strictly decreasing in $t$ and uniquely maximized when $xy$ is maximal, i.e., $|p-q| \le 1$. At $q=p$, $ab - \frac12(\sqrt{a}-\sqrt{b})^2 = a^2 > 0$; at $q=p+1 \ge 2$, it equals $ab\big[1 - \frac{1}{2}(\sqrt{p+2}+\sqrt{p+1})^{-2}\big] > 0$ since $\sqrt{3}+\sqrt{2} > 3$. Together with $\RE(DS_{0,1}) = \RE(P_4) = 3 > 4 - \sqrt{2}$, this proves \eqref{eq:DS_lb}.
+
+  (b) Analogously, peeling the $(p-1)+(q-1)$ antisymmetric $P_2$-modes from $DS_{p,q}^{(1)}$ leaves a $7\times 7$ weighted path $P_7$ with edge weights $e_1 = \frac{1}{\sqrt{2}}$, $e_2 = \sqrt{\frac{p}{2(p+1)}}$, $e_3 = \frac{1}{\sqrt{2(p+1)}}$, $e_4 = \frac{1}{\sqrt{2(q+1)}}$, $e_5 = \sqrt{\frac{q}{2(q+1)}}$, $e_6 = \frac{1}{\sqrt{2}}$. Its eigenvalues are $0, \pm 1, \pm x_2, \pm x_3$. Observing that $e_2^2 + e_3^2 = \frac{1}{2}$ and $e_4^2 + e_5^2 = \frac{1}{2}$, we get $S_1 = \sum_{i=1}^6 e_i^2 = 2$, so $x_2^2 + x_3^2 = S_1 - 1 = 1$. Summing over the four $3$-edge matchings $\{1,3,5\}, \{1,3,6\}, \{1,4,6\}, \{2,4,6\}$ of $P_7$ gives
+  \[
+    x_2^2 x_3^2 = S_3 = \frac{1}{8}\big(a(1-b) + a + b + (1-a)b\big) = \frac{a + b - ab}{4}.
+  \]
+  Hence $(x_2 + x_3)^2 = 1 + \sqrt{a+b-ab}$, establishing the equality in \eqref{eq:DS1}. Finally, since $1 - (a+b-ab) = (1-a)(1-b) > 0$ for all $p,q \ge 1$, we have $\sqrt{1+\sqrt{a+b-ab}} < \sqrt{2}$, giving $\RE(DS_{p,q}^{(1)}) < 2 + 2\sqrt{2} + \sqrt{2}(p+q-2) = 2 + \sqrt{2}(p+q) = \RE(S_{p+q+1})$.
+\end{proof}
+
+%==============================================================================
+\section{Universal Sharp Asymptotic Bound via Block Discharging}
+%==============================================================================
+
+Let $G$ be a connected simple graph of order $n \ge 5$ with $\Delta(G) \ge 3$, and let $V_{\ge 3} = \{w \in V(G) : d_w \ge 3\}$. For any vertex subset $B \subseteq V(G)$, define its \emph{Hansen--Pedersen block functional} and \emph{excess} relative to the asymptotic slope $1/\sqrt{2}$ by
+\[
+  \Phi(B) := \tr\!\Big(\big((R(G)^2)_{B,B}\big)^{1/2}\Big), \qquad
+  \Delta(B) := \Phi(B) - \frac{|B|}{\sqrt{2}}.
+\]
+By Lemma~\ref{lem:tools}(i), for any partition $V(G) = \bigsqcup_j B_j$,
+\begin{equation}\label{eq:HP_excess}
+  \RE(G) - \frac{n}{\sqrt{2}} \le \sum_j \Delta(B_j).
+\end{equation}
+
+\subsection{Canonical block decomposition}
+For each hub $w \in V_{\ge 3}$, classify its $d_w$ incident edges into:
+\begin{itemize}[nosep]
+  \item $p_w \ge 0$ \emph{pendant $P_2$-paths} ($w - m_i - l_i$ with $d_{m_i}=2$, $d_{l_i}=1$);
+  \item $s_w \ge 0$ \emph{direct pendant leaves} ($w - \ell_j$ with $d_{\ell_j}=1$);
+  \item $k_w = d_w - p_w - s_w \ge 0$ \emph{core edges}, of which $r_w$ go to degree-$2$ vertices and $k_w - r_w$ go to vertices in $V_{\ge 3}$.
+\end{itemize}
+Define the \emph{hub block} $B_w = \{w\} \cup \{p_w\text{ pendant }P_2\text{'s}\} \cup \{s_w\text{ direct leaves}\}$ of size $|B_w| = 1 + 2p_w + s_w$. The remaining vertices $V(G) \setminus \bigcup_{w \in V_{\ge 3}} B_w$ all have degree $\le 2$ and decompose canonically into connected components of three types:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item \emph{Internal paths} $P_L^{\mathrm{int}} = \{u_1, \dots, u_L\}$ ($L \ge 1$) of degree-$2$ vertices joining two distinct hubs $w_1, w_2 \in V_{\ge 3}$;
+  \item \emph{Cycle-ears} $P_M^{\mathrm{cyc}} = \{u_1, \dots, u_M\}$ ($M \ge 2$) of degree-$2$ vertices with both ends adjacent to the same hub $w \in V_{\ge 3}$;
+  \item \emph{Pendant paths} $P_L^{\mathrm{pend}} = \{u_1, \dots, u_L\}$ ($L \ge 3$, $d_{u_1}=\dots=d_{u_{L-1}}=2$, $d_{u_L}=1$) attached to a hub $w \in V_{\ge 3}$.
+\end{enumerate}
+
+\begin{lemma}[Exact hub block formula and analytical bounds]\label{lem:hub}
+  For any hub $w \in V_{\ge 3}$, let $\alpha = p_w/d_w$, $\beta = s_w/d_w$, and $c_w = \frac{1}{d_w}\sum_{u \in N_{\mathrm{core}}(w)} \frac{1}{d_u}$. Then $(R(G)^2)_{B_w,B_w}$ depends solely on $(p_w, s_w, d_w, c_w)$ (independent of edges outside $B_w$), and
+  \begin{equation}\label{eq:hub_exact}
+    \Delta(B_w) = \begin{cases}
+      \sqrt{\dfrac{1+\alpha}{2} + \beta + c_w + \sqrt{2(\beta+c_w)}} + \sqrt{\dfrac{1+\alpha}{2} + \beta + \sqrt{2\beta}} - \dfrac{3+s_w}{\sqrt{2}}, & p_w \ge 1, \\[10pt]
+      \sqrt{\beta + c_w} + \sqrt{\beta} - \dfrac{1+s_w}{\sqrt{2}}, & p_w = 0.
+    \end{cases}
+  \end{equation}
+  Moreover, whenever $k_w \ge 1$:
+  \begin{enumerate}[label=(\roman*),nosep]
+    \item If $s_w \ge 1$, then $\Delta(B_w) < -0.047502$ when $r_w = 0$, and $\Delta(B_w) < -0.008692$ when $r_w \ge 1$.
+    \item If $s_w = 0$ and $p_w = 0$, then $\Delta(B_w) = \sqrt{c_w} - 1/\sqrt{2} \le 0$, with $\Delta(B_w) \le 1/\sqrt{3} - 1/\sqrt{2} < -0.129756$ when $r_w = 0$.
+    \item If $s_w = 0$, $p_w \ge 1$, and $r_w = 0$, then $c_w \le (1-\alpha)/3$ and $\Delta(B_w) < -0.016826$.
+    \item If $s_w = 0$, $p_w \ge 1$, and $r_w \ge 1$, then $c_w \le (1-\alpha)/2$ and $\Delta(B_w) < +0.051864$ (with sharp supremum $< +0.051643$). For $d_w = 3$, the three configurations $(p_w,k_w,r_w) \in \{(1,2,1),(1,2,2),(2,1,1)\}$ satisfy $\Delta(B_w) < -0.004900$, $\Delta(B_w) < +0.042951$, and $\Delta(B_w) < +0.047477$, respectively.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  Within $B_w$, no edge connects $B_w \setminus \{w\}$ to $V(G) \setminus B_w$, so all length-$2$ walks between vertices of $B_w$ stay inside $B_w \cup N(w)$ and $(R^2)_{w,w} = \frac{p_w}{2d_w} + \frac{s_w}{d_w} + c_w$. For $p_w \ge 1$, factoring out the $p_w-1$ antisymmetric $P_2$-modes (each contributing $\sqrt{1/2}+\sqrt{1/2} = \sqrt{2}$ to $\Phi(B_w)$) and, when $s_w \ge 1$, the $s_w-1$ antisymmetric leaf modes (eigenvalue $0$), the remaining symmetric subspace splits orthogonally by bipartiteness of $B_w$ into two $2\times 2$ blocks (with $A_2$ padded by a zero row/column when $s_w = 0$, leaving its trace unchanged):
+  \[
+    A_1 = \begin{pmatrix} \frac{\alpha}{2}+\beta+c_w & \frac{\sqrt{\alpha}}{2} \\ \frac{\sqrt{\alpha}}{2} & \frac{1}{2} \end{pmatrix}, \qquad
+    A_2 = \begin{pmatrix} \frac{1+\alpha}{2} & \sqrt{\frac{\alpha\beta}{2}} \\ \sqrt{\frac{\alpha\beta}{2}} & \beta \end{pmatrix}.
+  \]
+  The $\alpha$ terms cancel identically in both determinants: $\det A_1 = \frac{\beta+c_w}{2}$ and $\det A_2 = \frac{\beta}{2}$. Applying $\tr(A^{1/2}) = \sqrt{\tr A + 2\sqrt{\det A}}$ to $A_1, A_2$ yields \eqref{eq:hub_exact} (and similarly for $p_w=0$).
+
+  We prove (i)--(iv) analytically using concavity. Note that if $h : \Omega \to (0, \infty)$ is concave on a convex domain $\Omega$, then $\sqrt{h}$ is concave on $\Omega$ since $(\sqrt{h})'' = -\frac{(h')^2}{4 h^{3/2}} + \frac{h''}{2 h^{1/2}} \le 0$ along every line.
+
+  For (i), if $p_w = 0$, then $c_w \le (1-\beta)/2$ gives $\sqrt{\beta+c_w}+\sqrt{\beta} \le \sqrt{(1+\beta)/2}+\sqrt{\beta}$, which is $< 2 < 3/\sqrt{2} - 0.1213$ for $s_w \ge 2$ ($\beta < 1$), and for $s_w = 1$ ($\beta = 1/d_w \le 1/3$) is maximized at $\beta = 1/3$, giving $\sqrt{2/3}+\sqrt{1/3}-\sqrt{2} < -0.0203$ (and $\frac{\sqrt{5}+\sqrt{3}}{3}-\sqrt{2} < -0.0918$ when $r_w = 0$, $c_w \le (1-\beta)/3$). If $p_w \ge 1$ and $s_w \ge 2$, then $c_w \le \frac{1-\alpha-\beta}{2}$ gives $\frac{1+\alpha}{2}+\beta+c_w \le 1 + \frac{\beta}{2} < \frac{3}{2}$, so $\Delta(B_w) < 2\sqrt{\frac{3}{2}+\sqrt{2}} - \frac{5}{\sqrt{2}} < -0.1213$. If $p_w \ge 1$ and $s_w = 1$, then $(\alpha, \beta)$ lies in the triangle $\Omega = \{(\alpha,\beta) : 0 \le \beta \le \frac{1}{3},\; \beta \le \alpha \le 1 - 2\beta\}$ and $c_w \le \gamma(1-\alpha-\beta)$ with $\gamma = \frac{1}{3}$ ($r_w = 0$) or $\gamma = \frac{1}{2}$ ($r_w \ge 1$). Both radicands $h_1(\alpha,\beta) = \frac{1+\alpha}{2}+\beta+\gamma(1-\alpha-\beta)+\sqrt{2(\beta+\gamma(1-\alpha-\beta))}$ and $h_2(\alpha,\beta) = \frac{1+\alpha}{2}+\beta+\sqrt{2\beta}$ are positive and concave on $\Omega$ (each is affine plus the square root of a nonnegative affine function), so $U_\gamma(\alpha,\beta) := \sqrt{h_1}+\sqrt{h_2}-2\sqrt{2}$ is concave on $\Omega$. At the vertex $(\frac{1}{3},\frac{1}{3}) \in \Omega$, the directional derivatives along both inward edge vectors $v_1 = (-1,-1)$ and $v_2 = (2,-1)$ satisfy $\nabla h_2(\frac13,\frac13)\cdot v_1 = -\frac32 - \sqrt{\frac32} < 0$, $\nabla h_2(\frac13,\frac13)\cdot v_2 = -\sqrt{\frac32} < 0$, and $\nabla h_1(\frac13,\frac13)\cdot v_1 < 0$, $\nabla h_1(\frac13,\frac13)\cdot v_2 < 0$ for both $\gamma \in \{\frac13,\frac12\}$ (explicitly, $-\frac12$ and $-2$ for $\gamma=\frac12$, and $-\frac56-\frac{1}{2\sqrt{2}}$ and $-\frac13-\sqrt{2}$ for $\gamma=\frac13$). By concavity, $U_\gamma$ attains its global maximum on $\Omega$ at $(\alpha,\beta)=(\frac13,\frac13)$, yielding the exact sharp bounds $\sqrt{\frac{10}{9}+\frac{2\sqrt{2}}{3}}+\sqrt{1+\sqrt{\frac23}}-2\sqrt{2} < -0.047502$ ($r_w=0$) and $\sqrt{\frac{13}{6}}+\sqrt{1+\sqrt{\frac23}}-2\sqrt{2} < -0.008692$ ($r_w \ge 1$).
+
+  Part (ii) is immediate since $c_w \le 1/2$ (and $c_w \le 1/3$ when $r_w = 0$). For (iii) and (iv), for any $\gamma > 0$,
+  \begin{equation}\label{eq:F_gamma}
+    F_\gamma(\alpha) := \sqrt{\frac{1+\alpha}{2}} + \sqrt{\frac{1+\alpha}{2} + \gamma(1-\alpha) + \sqrt{2\gamma(1-\alpha)}} - \frac{3}{\sqrt{2}}, \qquad \alpha \in [0, 1],
+  \end{equation}
+  is strictly concave on $[0, 1]$, so $F_\gamma(\alpha) \le F_\gamma(\alpha_0) + F'_\gamma(\alpha_0)(\alpha - \alpha_0)$ for every $\alpha_0 \in (0,1)$ and all $\alpha \in [0,1]$. Evaluating this tangent line at $\alpha_0 = \frac{14}{19}$ for $\gamma = \frac{1}{3}$ gives $F_{1/3}(\alpha) \le F_{1/3}(\frac{14}{19}) - \frac{14}{19}F'_{1/3}(\frac{14}{19}) < -0.016826$, proving (iii). Evaluating at $\alpha_0 = \frac{13}{24}$ for $\gamma = \frac{1}{2}$ gives $F_{1/2}(\alpha) \le F_{1/2}(\frac{13}{24}) - \frac{13}{24}F'_{1/2}(\frac{13}{24}) < +0.051864$ (interval branch-and-bound in \texttt{verify\_paper\_theorems.py} certifies the sharp supremum $< +0.051643$). Direct substitution into \eqref{eq:hub_exact} at $d_w = 3$ with $c_w \le \frac{5}{18}, \frac{1}{3}, \frac{1}{6}$ yields the three stated $d_w=3$ values.
+\end{proof}
+
+\begin{lemma}[Degree-$2$ path, cycle-ear, and tail block savings]\label{lem:paths}
+  Set $e_1(d) := \sqrt{\frac{1}{4} + \frac{1}{2d}} - \frac{1}{\sqrt{2}}$ (so $e_1(3) < -0.061609$ and $e_1(d) \le e_1(4) < -0.094734$ for $d \ge 4$) and $Q := 2\sqrt{2} - 1 - \sqrt{3} > 0.096376$.
+  \begin{enumerate}[label=(\roman*),nosep]
+    \item Any four consecutive interior degree-$2$ vertices $(v_1, v_2, v_3, v_4)$ whose neighbors in $G$ all have degree $2$ (and not lying on a cycle of length $\le 6$) split into two disjoint distance-$2$ blocks $\{v_1, v_3\}$ and $\{v_2, v_4\}$, each having $(R^2)$-submatrix $\begin{pmatrix}1/2 & 1/4 \\ 1/4 & 1/2\end{pmatrix}$ (eigenvalues $3/4, 1/4$), yielding combined excess $-Q < -0.096376$.
+    \item Every internal path $P_L^{\mathrm{int}}$ ($L \ge 1$) between hubs of degrees $d_1, d_2 \ge 3$ admits a sub-partition with $\Delta \le \frac{1}{\sqrt{3}} - \frac{1}{\sqrt{2}} < -0.129756$ ($L = 1$) and $\Delta \le e_1(d_1) + e_1(d_2) - Q\lfloor(L-2)/4\rfloor < -0.123218$ ($L \ge 2$). Every cycle-ear $P_M^{\mathrm{cyc}}$ ($M \ge 2$) at a hub of degree $d_w \ge 3$ admits a sub-partition with
+    \[
+      \Delta \le 2 e_1(d_w) - Q\lfloor(M-2)/4\rfloor \le -\big(\sqrt{2} - \sqrt{5/3}\big) < -0.123218.
+    \]
+    \item Every pendant path $P_L^{\mathrm{pend}}$ ($L \ge 3$) attached to a hub $w$ of degree $d_w \ge 3$ admits a sub-partition with
+    \[
+      \Delta < \begin{cases}
+        -0.032995, & d_w = 3\text{ (and }< -0.049904\text{ for }L=4,\;< -0.144543\text{ for }L=5\text{)}, \\
+        -0.082690, & d_w \ge 4\text{ (and }< -0.086449\text{ for }L=4,\;< -0.190961\text{ for }L=5\text{)},
+      \end{cases}
+    \]
+    and for all $L \ge 6$, $\Delta \le e_1(d_w) + \Delta(T_5) - Q\lfloor(L-6)/4\rfloor$ where $\Delta(T_5) = \frac{\sqrt{5+2\sqrt{5}}}{2} + \frac{1+\sqrt{3}-5}{\sqrt{2}} < -0.064840$ (hence $\Delta < -0.126450$ for $d_w = 3$ and $\Delta < -0.159574$ for $d_w \ge 4$).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (i) Under the stated degree and girth hypotheses, $v_2$ is the unique common neighbor of $v_1$ and $v_3$ (and $v_3$ of $v_2$ and $v_4$), so both $2\times 2$ submatrices of $R^2$ equal $\begin{pmatrix}1/2 & 1/4 \\ 1/4 & 1/2\end{pmatrix}$ and contribute $2(\frac{\sqrt{3}+1}{2} - \sqrt{2}) = -Q$.
+
+  (ii) For $L = 1$, $\Delta(\{u_1\}) = \sqrt{\frac{1}{2}(\frac{1}{d_1}+\frac{1}{d_2})} - \frac{1}{\sqrt{2}} \le \frac{1}{\sqrt{3}} - \frac{1}{\sqrt{2}}$. For $L \ge 2$ (and similarly for $P_M^{\mathrm{cyc}}$ with $M \ge 2$), take singletons $\{u_1\}, \{u_L\}$ at the two ends, group the $L-2$ (or $M-2$) interior degree-$2$ vertices into $\lfloor(L-2)/4\rfloor$ (or $\lfloor(M-2)/4\rfloor$) disjoint four-blocks from (i) (note that $\lfloor(M-2)/4\rfloor \ge 1$ requires $M \ge 6$, so the cycle has length $M+1 \ge 7$), and leave the remaining at most three interior vertices as singletons ($\Delta = 0$).
+
+  (iii) Set $a_d = \frac{1}{4} + \frac{1}{2d_w}$. Since $(R^2)_{P,P}$ depends on $d_w$ solely through its $(1,1)$-entry $a_d$, which decreases with $d_w$, Weyl monotonicity (Lemma~\ref{lem:tools}(iii)) reduces $d_w \ge 4$ to $d_w = 4$ ($a_4 = 3/8$) alongside $d_w = 3$ ($a_3 = 5/12$). By bipartiteness:
+  \begin{itemize}[nosep]
+    \item For $L = 3$, $(R^2)_{P_3,P_3}$ splits into $(3/4)$ and $\begin{pmatrix}a_d & \frac{1}{2\sqrt{2}} \\ \frac{1}{2\sqrt{2}} & 1/2\end{pmatrix}$, giving $\Phi(P_3) = \sqrt{a_d + \frac{1}{2} + \sqrt{2a_d - \frac{1}{2}}} + \frac{\sqrt{3}}{2}$, hence $\Delta < -0.032995$ ($d_w=3$) and $\Delta = \sqrt{\frac{11}{8}} + \frac{\sqrt{3}}{2} - \frac{3}{\sqrt{2}} < -0.082690$ ($d_w=4$).
+    \item For $L = 4$, $(R^2)_{P_4,P_4}$ splits into $\begin{pmatrix}a_d & 1/4 \\ 1/4 & 3/4\end{pmatrix}$ and $\begin{pmatrix}1/2 & \frac{1}{2\sqrt{2}} \\ \frac{1}{2\sqrt{2}} & 1/2\end{pmatrix}$, giving $\Phi(P_4) = \sqrt{a_d + \frac{3}{4} + \sqrt{3a_d - \frac{1}{4}}} + \sqrt{1 + \frac{1}{\sqrt{2}}}$, hence $\Delta < -0.049904$ ($d_w=3$) and $\Delta < -0.086449$ ($d_w=4$).
+    \item For $L = 5$, $(R^2)_{P_5,P_5}$ splits into $\begin{pmatrix}1/2 & 1/4 \\ 1/4 & 3/4\end{pmatrix}$ (trace-root $\frac{\sqrt{5+2\sqrt{5}}}{2}$) and $O_3(a_d) = \begin{pmatrix}a_d & 1/4 & 0 \\ 1/4 & 1/2 & \frac{1}{2\sqrt{2}} \\ 0 & \frac{1}{2\sqrt{2}} & 1/2\end{pmatrix}$, which has trace $T = a_d + 1$, second invariant $S_2 = a_d + \frac{1}{16}$, and determinant $D = \frac{a_d}{8} - \frac{1}{32}$. For any $3\times 3$ positive definite matrix, $s = \tr(O_3^{1/2}) > \sqrt{T}$ satisfies $(s^2 - T)^2 = 4(S_2 + 2\sqrt{D}\,s)$; since $P(s) := (s^2 - T)^2 - 8\sqrt{D}\,s - 4S_2$ is strictly convex on $[\sqrt{T}, \infty)$ ($P''(s) = 12s^2 - 4T > 0$) with $P(\sqrt{T}) < 0$, we have $\tr(O_3^{1/2}) < s_0 \iff P(s_0) > 0$. Direct rational arithmetic verifies $P(1.852149) > 0$ at $a_3 = 5/12$ and $P(1.8057311) > 0$ at $a_4 = 3/8$, yielding $\Delta < -0.144543$ ($d_w=3$) and $\Delta < -0.190961$ ($d_w=4$).
+  \end{itemize}
+  For $L \ge 6$, sub-partition $P_L^{\mathrm{pend}}$ into $\{u_1\}$, $\lfloor(L-6)/4\rfloor$ interior four-blocks in $\{u_2, \dots, u_{L-5}\}$ (plus at most three singletons with $\Delta=0$), and the $5\times 5$ tail block $T_5 = \{u_{L-4},\dots,u_L\}$. Independent of $L$ and $d_w$, $(R^2)_{T_5,T_5}$ splits into $\begin{pmatrix}1/2 & 1/4 \\ 1/4 & 3/4\end{pmatrix}$ and $O_3(1/2)$ (whose eigenvalues are $\frac{1}{2}, \frac{1}{2}\pm \frac{\sqrt{3}}{4}$), giving $\Phi(T_5) = \frac{\sqrt{5+2\sqrt{5}}}{2} + \frac{1+\sqrt{3}}{\sqrt{2}}$ and $\Delta(T_5) < -0.064840$.
+\end{proof}
+
+We now prove our universal asymptotically sharp theorem and its quantitative multi-hub refinement.
+
+\begin{theorem}[Universal sharp upper bound and multi-hub theorem]\label{thm:universal}
+  Let $G$ be a connected simple graph of order $n \ge 2$.
+  \begin{enumerate}[label=(\alph*)]
+    \item $\RE(G) < \dfrac{n}{\sqrt{2}}$ holds for every $n \ge 5$ (and $n=3$). The sole connected simple graphs of any order $n \ge 2$ with $\RE(G) \ge n/\sqrt{2}$ are $K_2$ ($\RE = 2$) and $P_4$ ($\RE = 3$).
+    \item If $|V_{\ge 3}(G)| \ge 2$, then
+    \begin{equation}\label{eq:multihub}
+      \RE(G) \le \frac{n}{\sqrt{2}} - 0.014132\,|V_{\ge 3}(G)|.
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  For $n \in \{2,3,4\}$, all connected graphs are checked directly ($K_2$ has $\RE=2$; $P_3, C_3$ have $\RE=2 < 3/\sqrt{2}$; among the six connected $4$-vertex graphs, $P_4$ has $\RE = 3$, whereas $K_{1,3}, C_4, K_4-e$ have $\RE = 2$, $K_4$ has $\RE = 2$, and $\mathrm{Paw}$ has $\RE < 2.4575 < 4/\sqrt{2}$). For $n \ge 5$ and $\Delta(G) \le 2$, $G \in \{P_n, C_n\}$ is settled by Lemma~\ref{lem:PC}.
+
+  Now suppose $n \ge 5$ and $|V_{\ge 3}(G)| \ge 1$. Assign each block its initial excess $\Delta(B)$ from \eqref{eq:HP_excess}, and apply the following \emph{discharging rules}:
+  \begin{itemize}[nosep]
+    \item Every internal path $P_L^{\mathrm{int}}$ sends charge $0.061609$ to each of its two endpoint hubs;
+    \item Every cycle-ear $P_M^{\mathrm{cyc}}$ sends charge $0.123218$ to its endpoint hub;
+    \item Every pendant path $P_L^{\mathrm{pend}}$ sends $0.082690$ to its hub $w$ if $d_w \ge 4$, and $0.032995$ if $d_w = 3$.
+  \end{itemize}
+  By Lemma~\ref{lem:paths}, every degree-$2$ path and cycle-ear has non-positive remaining charge after discharging. Let $\Delta^*(w) = \Delta(B_w) - \mathrm{recv}(w)$ denote the post-discharging charge of hub $w \in V_{\ge 3}$.
+
+  \smallskip
+  \noindent\textbf{Case 1: $|V_{\ge 3}(G)| = 1$ (single hub $w$).}
+  If $k_w = 0$, $G$ is a generalized star ($p_w$ pendant $P_2$'s and $s_w$ direct leaves) with $c_w = 0$, so \eqref{eq:hub_exact} gives the exact value of $\RE(G) - n/\sqrt{2}$: for $s_w = 0$ it is $2 - 3/\sqrt{2} < -0.1213$; for $p_w = 0$ it is $2 - n/\sqrt{2} < 0$; for $p_w, s_w \ge 1$ we have $\alpha+\beta=1$ and $\RE(G) - n/\sqrt{2} = 2\sqrt{1+\frac{\beta}{2}+\sqrt{2\beta}} - \frac{3+s_w}{\sqrt{2}} \le 2\sqrt{\frac{7}{6}+\sqrt{\frac{2}{3}}} - \frac{4}{\sqrt{2}} < -0.01193 < 0$ (since $\beta \le 1/3$ when $s_w=1$, and $2\sqrt{3/2+\sqrt{2}} < 5/\sqrt{2}$ when $s_w \ge 2$). If $k_w \ge 1$, notice $r_w = k_w \ge 1$; Lemma~\ref{lem:hub} and the discharging rules immediately give $\Delta^*(w) < 0$ unless $d_w = 3$, $(p_w,s_w,k_w)=(2,0,1)$, and the unique core component is a pendant path $P_L^{\mathrm{pend}}$: for $L=3$ ($n=8$), $G \cong DS_{1,2}$ has exact energy $2(1 + \sqrt{\frac{5}{6} + \frac{1}{2\sqrt{6}}}) + \sqrt{2} < 5.5667 < 8/\sqrt{2}$ by \eqref{eq:DS0}; for $L \ge 4$, Lemma~\ref{lem:paths}(iii) gives saving $> 0.049904 > 0.047477$, so $\Delta^*(w) < 0$.
+
+  \smallskip
+  \noindent\textbf{Case 2: $|V_{\ge 3}(G)| \ge 2$ (multi-hub graph).}
+  Because $G$ is connected and has at least two hubs, any hub $w$ with $k_w = 1$ and $r_w = 1$ must have its unique core edge on an \emph{internal} path (receiving $0.061609$), never on a pendant path. Checking every case of Lemma~\ref{lem:hub}:
+  \begin{enumerate}[label=(\arabic*),nosep]
+    \item $s_w \ge 1$: if $r_w = 0$, $\Delta^*(w) < -0.047502$; if $r_w \ge 1$, $\Delta^*(w) < -0.008692 - 0.032995 = -0.041687$.
+    \item $s_w = 0, p_w = 0$: if $r_w = 0$, $\Delta^*(w) < -0.129756$; if $r_w \ge 1$, $\Delta^*(w) \le 0 - 0.032995 = -0.032995$.
+    \item $s_w = 0, p_w \ge 1, r_w = 0$: $\Delta^*(w) = \Delta(B_w) < -0.016826$.
+    \item $s_w = 0, p_w \ge 1, r_w \ge 1, d_w \ge 4$ (each incident degree-$2$ core edge delivers at least $0.061609$):
+      \begin{itemize}[nosep]
+        \item If $r_w \ge 2$: $\Delta^*(w) < 0.051864 - 2(0.061609) = -0.071354$.
+        \item If $r_w = 1$ and $k_w = 1$: then $\alpha = 1 - 1/d_w \ge 3/4$. Since $F'_{1/2}(3/4) = \frac{1}{\sqrt{14}} - \frac{1}{\sqrt{6}} < 0$, strict concavity of $F_{1/2}$ on $[0,1]$ implies $F_{1/2}$ decreases on $[3/4,1]$, so $\Delta(B_w) \le F_{1/2}(3/4) = \sqrt{\frac{7}{8}} + \sqrt{\frac{3}{2}} - \frac{3}{\sqrt{2}} < 0.038840$ and $\Delta^*(w) < 0.038840 - 0.061609 = -0.022769$.
+        \item If $r_w = 1$ and $k_w \ge 2$: one core neighbor has degree $2$ and $k_w - 1$ have degree $\ge 3$, so $c_w \le \frac{1/2 + (k_w-1)/3}{d_w} = \frac{k_w}{d_w}(\frac{1}{3} + \frac{1}{6k_w}) \le \frac{5}{12}(1-\alpha)$. Evaluating the concavity tangent bound of $F_{5/12}$ in \eqref{eq:F_gamma} at $\alpha_0 = \frac{9}{14}$ gives $\Delta(B_w) \le F_{5/12}(\frac{9}{14}) - \frac{9}{14}F'_{5/12}(\frac{9}{14}) < 0.016497$, hence $\Delta^*(w) < 0.016497 - 0.061609 = -0.045112$.
+      \end{itemize}
+    \item $s_w = 0, p_w \ge 1, r_w \ge 1, d_w = 3$: $(p,k,r)=(1,2,1)$ gives $\Delta^* < -0.004900 - 0.032995 = -0.037895$; $(1,2,2)$ gives $\Delta^* < 0.042951 - 2(0.032995) = -0.023039$; $(2,1,1)$ has $k_w=r_w=1$ (internal path), giving $\Delta^* < 0.047477 - 0.061609 = -0.014132$.
+  \end{enumerate}
+  Thus $\Delta^*(w) \le -0.014132$ for every $w \in V_{\ge 3}(G)$. Summing over all blocks in \eqref{eq:HP_excess} proves \eqref{eq:multihub} and completes the proof of Theorem~\ref{thm:universal}.
+\end{proof}
+
+\begin{corollary}[Multi-hub graphs and large chemical graphs]\label{cor:multihub_chem}
+  Conjecture~\ref{conj:GFB} holds strictly for:
+  \begin{enumerate}[label=(\alph*),nosep]
+    \item every connected simple graph $G$ of arbitrary maximum degree with $|V_{\ge 3}(G)| \ge 9$ (if $n$ is odd) or $|V_{\ge 3}(G)| \ge 18$ (if $n$ is even);
+    \item every connected chemical graph ($\Delta(G) \le 4$) of order $n \ge 130$.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  (a) Since $9 \times 0.014132 = 0.127188 > 3/\sqrt{2} - 2 \approx 0.121320$ and $18 \times 0.014132 = 0.254376 > 3\sqrt{2} - 4 \approx 0.242641$, part (a) follows immediately from \eqref{eq:multihub} and \eqref{eq:DS_lb}.
+
+  (b) Let $\Delta(G) \le 4$ and $n \ge 130$. If $|V_{\ge 3}| = 0$, Lemma~\ref{lem:PC} gives $\RE(G) < 2n/\pi + 1 < 4 + (n-6)/\sqrt{2}$ since $n \ge 18$. If $|V_{\ge 3}| = 1$, Conjecture~\ref{conj:GFB} holds strictly for all $n \ge 9$ by Theorem~\ref{thm:1hub} below (and also directly by Lemma~\ref{lem:paths}: $|B_w| \le 9$ leaves $\ge 121$ vertices in $q$ pendant paths and $c$ cycle-ears with $q + 2c \le 4$; reserving at most $6q + 2c \le 24$ vertices for cycle-ear endpoints and $\{u_1\} \cup T_5$ on pendant paths of length $\ge 6$, all with non-positive excess, at least $97$ interior degree-$2$ vertices remain in at most $4$ chains, forming at least $\lfloor(97 - 12)/4\rfloor = 21$ four-blocks saving $> 2.02 \gg 0.242641 + 0.051864$).
+
+  Suppose $|V_{\ge 3}| \ge 2$. Modify the discharging at $d_w = 4$ so that every incident degree-$2$ core edge delivers $0.061609$ (while $d_w = 3$ keeps $0.061609$ when $k_w = r_w = 1$ and $0.032995$ otherwise), and assign each hub $w$ a vertex budget $v(w) := 1 + 2p_w + s_w + \frac{5}{2}$ if $(k_w, r_w) = (1,1)$ and $v(w) := 1 + 2p_w + s_w + 4r_w$ otherwise, together with net deficit $D_w := -\Delta^*(w) \ge 0.014132$. Then $\sum_w v(w)$ accounts for every hub block $B_w$, up to $5$ vertices on each internal path ($\ge \frac{5}{2} + \frac{5}{2}$), up to $8$ vertices on each cycle-ear ($4 \times 2$), and up to $4$ vertices on each pendant path (since no $(k_w,r_w)=(1,1)$ hub can carry a pendant path when $|V_{\ge 3}| \ge 2$). Any remaining vertices on a long component carry unallocated path deficit from Lemma~\ref{lem:paths}:
+  \begin{itemize}[nosep]
+    \item Internal path of length $L \ge 6$: $L - 5$ extra vertices with extra deficit $Q\lfloor(L-2)/4\rfloor$, ratio $\le 4/Q < 41.51$;
+    \item Cycle-ear of length $M \ge 9$: $M - 8$ extra vertices with extra deficit $Q\lfloor(M-2)/4\rfloor$, ratio $\le 4/Q < 41.51$;
+    \item Pendant path of length $L = 5$: $1$ extra vertex with leftover deficit $> 0.144543 - 0.032995 = 0.111548$ ($d_w=3$) or $> 0.190961 - 0.061609 = 0.129352$ ($d_w=4$), ratio $< 8.97$;
+    \item Pendant path of length $L \ge 6$: $L - 4$ extra vertices with leftover deficit $\ge |\Delta(T_5)| + Q\lfloor(L-6)/4\rfloor$ (since $|e_1(d_w)|$ alone exceeds the discharged amount), maximized at $L = 9$ with ratio $5/|\Delta(T_5)| < 77.12$.
+  \end{itemize}
+  Across all $46$ chemical hub tuples $(d_w \in \{3,4\}, p_w, s_w, k_w, r_w)$ with $k_w \ge 1$ (and core hub neighbors of degree $\ge 3$), exhaustive interval evaluation in \texttt{verify\_paper\_theorems.py} certifies $\max v(w)/D_w \le 530.70$, attained at $(3,2,0,1,1)$. Hence total deficit exceeds $\frac{n}{530.70} > 0.242641$ for all $n \ge \lfloor 0.242641 \times 530.70 \rfloor + 1 = 129$, and in particular for all $n \ge 130$.
+\end{proof}
+
+%==============================================================================
+\section{Graphs Without $(1,2)$-Edges}
+%==============================================================================
+
+Many chemically significant graph classes---including all fullerenes, benzenoid hydrocarbons, regular graphs, $2$-connected molecular graphs, and methyl-substituted polycyclic skeletons---possess no $(1,2)$-edges (edges joining a vertex of degree $1$ and a vertex of degree $2$). We completely resolve Conjecture~\ref{conj:GFB} for this entire class via a concise trace-deficit proof.
+
+\begin{theorem}[No-$(1,2)$-edge graphs]\label{thm:no12}
+  Let $G$ be a connected simple graph of order $n \ge 4$ containing no edge between a vertex of degree $1$ and a vertex of degree $2$. Then Conjecture~\ref{conj:GFB} holds strictly for $G$ (both odd and even $n$). In particular, Conjecture~\ref{conj:GFB} holds strictly for every connected graph of order $n \ge 4$ with minimum degree $\delta(G) \ge 2$.
+\end{theorem}
+
+\begin{proof}
+  If $G = K_{1,n-1}$, then $\RE(G) = 2 < 3 \le \RE(\text{ref})$. If $G = C_n$, Lemma~\ref{lem:PC} (together with direct evaluation for $4 \le n \le 17$) gives $\RE(C_n) < \RE(\text{ref})$ for all $n \ge 4$. Assume $G \notin \{K_{1,n-1}, C_n\}$. Start from the exact identity
+  \begin{equation}\label{eq:exact_R_m1}
+    2 R_{-1}(G) = \sum_{uv \in E} \frac{2}{d_u d_v} = \sum_{v \in V} \frac{1}{d_v} - \sum_{uv \in E} \left(\frac{1}{d_u} - \frac{1}{d_v}\right)^2.
+  \end{equation}
+  Partition $V = V_1 \cup V_2 \cup V_{\ge 3}$. Since $G$ has no $(1,2)$-edges and $G \ne K_2$, every leaf $u \in V_1$ has its unique neighbor $v \in V_{\ge 3}$. Letting $s_v \in [0, d_v-1]$ denote the number of leaves attached to $v \in V_{\ge 3}$, \eqref{eq:exact_R_m1} rewrites as $2 R_{-1}(G) = \frac{n}{2} - D$, where
+  \[
+    D = \sum_{v \in V_{\ge 3}} \delta_{\mathrm{loc}}(v) + \sum_{\substack{uv \in E \\ u,v \notin V_1}} \left(\frac{1}{d_u} - \frac{1}{d_v}\right)^2, \qquad
+    \delta_{\mathrm{loc}}(v) = \frac{1+s_v}{2} - \frac{1}{d_v} - s_v\left(\frac{2}{d_v} - \frac{1}{d_v^2}\right) > 0.
+  \]
+  Explicitly, $\delta_{\mathrm{loc}}(v) \in \{\frac{1}{6}, \frac{1}{9}, \frac{1}{18}\}$ for $d_v = 3$ ($s_v = 0,1,2$), while $\delta_{\mathrm{loc}}(v) \ge \frac{1}{4} + \frac{s_v}{16}$ for all $d_v \ge 4$. Moreover, the leaves attached to distinct $v \in V_{\ge 3}$ have disjoint supports, producing at least $\eta := \sum_{v \in V_{\ge 3}} \max(0, s_v - 1)$ linearly independent zero eigenvectors of $R(G)$. Since $\rho_1 = 1$, Cauchy--Schwarz and AM--GM on the remaining at most $n - 1 - \eta$ nonzero eigenvalues yield
+  \[
+    \RE(G) \le 1 + \sqrt{(n - 1 - \eta)\left(\frac{n}{2} - 1 - D\right)} \le \frac{n}{\sqrt{2}} + 1 - \frac{3 + \eta + 2D}{2\sqrt{2}}.
+  \]
+  By \eqref{eq:DS_lb}, this is strictly smaller than both $\RE(S_{(n-1)/2})$ and $\RE(DS_{\text{bal}})$ whenever
+  \[
+    \eta + 2D \ge 9 - 6\sqrt{2} \approx 0.514719.
+  \]
+  We check all remaining cases with $\eta + 2D < 0.514719$:
+  \begin{itemize}[nosep]
+    \item If some $v \in V_{\ge 3}$ has $s_v \ge 2$, then $\eta \ge 1 > 0.514719$.
+    \item Hence $s_v \in \{0,1\}$ for all $v \in V_{\ge 3}$. If some $v \in V_{\ge 3}$ has $d_v \ge 4$: when $s_v=1$, $2D \ge 2(5/16) = 0.625$; when $s_v=0$, either $|V_{\ge 3}| \ge 2$ (giving $2D \ge 1/2 + 2/9 > 0.722$) or $V_{\ge 3} = \{v\}$ (so all $d_v \ge 4$ edges go to $V_2$, giving extra loss $d_v(\frac12 - \frac{1}{d_v})^2 \ge \frac14$ and $2D \ge 1$).
+    \item Thus every $v \in V_{\ge 3}$ has $d_v = 3$ and $s_v \in \{0,1\}$. If $|V_{\ge 3}| \ge 3$, $2D \ge 6/9 > 0.666$. If $|V_{\ge 3}| = 2$, the handshaking lemma forces $s_u + s_v \in \{0, 2\}$: when $s_u = s_v = 0$, $2D \ge 2/3$; when $s_u = s_v = 1$, necessarily $n \ge 5$ and at least two $(3,2)$-edges exist, so $2D \ge 4/9 + 2(1/6)^2 = 5/9 > 0.514719$.
+    \item Finally, if $|V_{\ge 3}| = 1$, the handshaking lemma forces $s_v = 1$, which uniquely forces $G$ to be the \emph{lollipop graph} $L_{n-1,1}$ ($C_{n-1}$ with one pendant edge).
+  \end{itemize}
+  For $L_{n-1,1}$, the perturbation $\Delta = R(L_{n-1,1}) - R(C_{n-1} \cup K_1)$ is nonzero only in the row and column of the attachment vertex (rank $2$), so Ky Fan's inequality and Lemma~\ref{lem:PC} give
+  \[
+    \RE(L_{n-1,1}) \le \RE(C_{n-1}) + 2\sqrt{2\left(\frac{1}{\sqrt{6}} - \frac{1}{2}\right)^2 + \frac{1}{3}} < \frac{2(n-1)}{\pi} + 1 + 1.183504,
+  \]
+  which is strictly below $4 + (n-6)/\sqrt{2}$ for all $n \ge 26$. Interval Hoffman--Wielandt certification (Appendix~\ref{sec:appendix_cert}, \texttt{verify\_paper\_theorems.py}) confirms $\RE(L_{n-1,1}) < \RE(\text{ref})$ for all $4 \le n \le 25$.
+\end{proof}
+
+%==============================================================================
+\section{Complete Resolution for One-Hub Graphs and Subdivided Double Suns}
+%==============================================================================
+
+\subsection{All connected graphs with $|V_{\ge 3}(G)| = 1$}
+
+Allem, Molina, and Pastine \cite{Allem2019} proved Conjecture~\ref{conj:GFB} for odd-order starlike trees. By combining a rank-$2$ Ky Fan star-cut with the four-block-augmented Hansen--Pedersen bounds of Lemmas~\ref{lem:hub}--\ref{lem:paths}, we extend this to \emph{all} connected graphs with $|V_{\ge 3}(G)| = 1$---both odd and even order, trees and non-trees alike.
+
+\begin{theorem}[Complete one-hub theorem]\label{thm:1hub}
+  Let $G$ be any connected simple graph of order $n \ge 4$ with $|V_{\ge 3}(G)| = 1$. Then Conjecture~\ref{conj:GFB} holds for $G$, with equality if and only if $G \cong S_{(n-1)/2}$ (odd $n$) or $G \cong T(2,2,3) \cong DS_{1,2}$ ($n = 8$).
+\end{theorem}
+
+\begin{proof}
+  For $n = 4$, the only connected graphs with $|V_{\ge 3}(G)| = 1$ are $K_{1,3}$ ($\RE = 2$) and $\mathrm{Paw}$ ($\RE < 2.4575$), both strictly below $\RE(P_4) = 3$. Assume $n \ge 5$, and let $w$ be the unique vertex of degree $d_w \ge 3$, carrying $p$ pendant $P_2$-paths, $s$ direct leaves, $q$ pendant paths $P_{L_i}$ ($L_i \ge 3$), and $c$ cycle-ears $C_{M_j+1}$ ($M_j \ge 2$). Put $k = s + q + 2c$, so $d_w = p + k \ge 3$ and $n = 1 + 2p + s + \sum_{i=1}^q L_i + \sum_{j=1}^c M_j$.
+
+  \smallskip
+  \noindent\emph{Step 1 (Case $q = c = 0$, generalized stars).}
+  If $s=0$, $G = S_p$. If $p=0$, $\RE(K_{1,s}) = 2 < 3 \le \RE(\text{ref})$. If $p, s \ge 1$, \eqref{eq:hub_exact} gives the exact value $\RE(G) - n/\sqrt{2} = 2\sqrt{1 + \frac{\beta}{2} + \sqrt{2\beta}} - \frac{3+s}{\sqrt{2}}$ ($\beta = \frac{s}{p+s} < 1$): for $s \ge 2$, this is $< 2\sqrt{\frac{3}{2}+\sqrt{2}} - \frac{3+s}{\sqrt{2}}$, which is $< -0.121320 = -(3/\sqrt{2}-2)$ at $s=2$ ($n$ odd) and $< -0.8284 < -(3\sqrt{2}-4)$ for $s \ge 3$. For $s = 1$ (even $n = 2p+2$, $\beta = \frac{1}{p+1}$), $\beta \mapsto 2\sqrt{1 + \frac{\beta}{2} + \sqrt{2\beta}} - 2\sqrt{2}$ is strictly increasing and at $p = 6$ ($\beta = \frac{1}{7}$) equals $2\sqrt{\frac{15}{14} + \frac{2}{\sqrt{7}}} - 2\sqrt{2} < -0.2499 < -(3\sqrt{2}-4)$, settling all $p \ge 6$; for $2 \le p \le 5$, interval certification (Appendix~\ref{sec:appendix_cert}) verifies $\RE(S_p + K_1) \le \RE(DS_{\text{bal}}) - 0.005358$ (tightest at $p = 2$, $n = 6$).
+
+  \smallskip
+  \noindent\emph{Step 2 (Rank-$2$ Ky Fan star-cut and analytical cutoffs for large $k$ or $p$).}
+  Assume $q + c \ge 1$. For $p \ge 1$, compare $R(G)$ with $R(S_p) \oplus R_{\mathrm{cut}}(F)$, where $F$ is the disjoint union of the $s$ isolated leaves, $q$ cut pendant paths $P_{L_i}$, and $c$ cut cycle-ear paths $P_{M_j}$ (retaining their edge weights from $R(G)$). Because $\Delta := R(G) - (R(S_p) \oplus R_{\mathrm{cut}}(F))$ is nonzero solely in row $w$ and column $w$, it has rank at most $2$ and exact nuclear norm
+  \[
+    \|\Delta\|_* = 2\sqrt{\frac{1}{2}\left(1 - \sqrt{\frac{p}{d_w}}\right)^2 + \frac{s}{d_w} + \frac{q + 2c}{2 d_w}} = 2\sqrt{1 - \sqrt{\frac{p}{d_w}} + \frac{s}{2 d_w}}.
+  \]
+  Each component of $R_{\mathrm{cut}}(F)$ has an exact trigonometric spectrum and positive saving relative to $|C|/\sqrt{2}$:
+  \begin{itemize}[nosep]
+    \item Each isolated leaf has $\RE_{\mathrm{cut}}(K_1) = 0$, saving $\frac{1}{\sqrt{2}} = \frac{\sqrt{2}-1}{2} + \frac{1}{2}$.
+    \item Each cut cycle-ear $P_M$ (all edge weights $1/2$) has eigenvalues $\cos\frac{j\pi}{M+1}$ ($1 \le j \le M$), so $\RE_{\mathrm{cut}}(P_M) = \frac{1}{2}\RE(C_{2M+2}) - 1 \le \frac{1}{\sin(\pi/(2M+2))} - 1$. Defining $\sigma_C(M) := \frac{M}{\sqrt{2}} - \RE_{\mathrm{cut}}(P_M)$, direct check for $M \in \{2,3,4\}$ and \eqref{eq:sin_tail} for $M \ge 2$ ($x = \frac{\pi}{2M+2} \le \frac{\pi}{6} \implies \frac{x}{6-x^2} < 0.0915$) give
+    \begin{equation}\label{eq:sigC}
+      \sigma_C(M) \ge \sigma_C(2) = \sqrt{2} - 1 = 2\cdot\frac{\sqrt{2}-1}{2}, \qquad
+      \sigma_C(M) > \left(\frac{1}{\sqrt{2}} - \frac{2}{\pi}\right)M + 1 - \frac{2}{\pi} - 0.0915.
+    \end{equation}
+    \item Each cut pendant path $P_L$ (weights $\frac12,\dots,\frac12,\frac{1}{\sqrt2}$) has eigenvectors $v^{(j)}_r = \sin(r\theta_j)$ ($1 \le r \le L-1$), $v^{(j)}_L = \frac{1}{\sqrt{2}}\sin(L\theta_j)$ where $\theta_j = \frac{(2j-1)\pi}{2L}$ ($1 \le j \le L$, so $\cos(L\theta_j)=0$), with eigenvalues $\cos\theta_j$. Summing $|\cos\theta_j|$ gives $\RE_{\mathrm{cut}}(P_L) = \cot\frac{\pi}{2L}$ for odd $L \ge 3$ and $\RE_{\mathrm{cut}}(P_L) = \frac{1}{\sin(\pi/(2L))}$ for even $L \ge 4$. Defining $\sigma_P(L) := \frac{L}{\sqrt{2}} - \RE_{\mathrm{cut}}(P_L)$, \eqref{eq:sin_tail} with $x = \frac{\pi}{2L} \le \frac{\pi}{6}$ gives
+    \begin{equation}\label{eq:sigP}
+      \sigma_P(L) \ge \sigma_P(4) = 2\sqrt{2} - \frac{1}{\sin(\pi/8)} > 0.215301 > \frac{\sqrt{2}-1}{2}, \qquad
+      \sigma_P(L) > \left(\frac{1}{\sqrt{2}} - \frac{2}{\pi}\right)L - 0.0915.
+    \end{equation}
+  \end{itemize}
+  By Ky Fan's inequality and $\RE(S_p) = (2p+1)/\sqrt{2} - (3/\sqrt{2}-2)$,
+  \begin{equation}\label{eq:KF_1hub}
+    \RE(G) - \frac{n}{\sqrt{2}} \le -\left(\frac{3}{\sqrt{2}} - 2\right) - \operatorname{SAVING}(F) + \|\Delta\|_*,
+    \qquad \operatorname{SAVING}(F) = \frac{s}{\sqrt{2}} + \sum_{i=1}^q \sigma_P(L_i) + \sum_{j=1}^c \sigma_C(M_j).
+  \end{equation}
+  Combining \eqref{eq:sigC}--\eqref{eq:sigP} gives $\operatorname{SAVING}(F) \ge \frac{\sqrt{2}-1}{2}(s + q + 2c) + \frac{1}{2}s = \frac{\sqrt{2}-1}{2}k + \frac{1}{2}s$. Meanwhile, for every $p \ge 1$ and $d_w = p + k \ge 1 + s$, $\|\Delta\|_* < 2\sqrt{1 + \frac{s}{2d_w}} \le 2 + \frac{s}{2d_w} \le 2 + \frac{1}{2}s$; the $\frac{1}{2}s$ terms cancel identically, yielding
+  \[
+    \RE(G) - \frac{n}{\sqrt{2}} < 4 - \frac{3}{\sqrt{2}} - \frac{\sqrt{2}-1}{2}\,k \le -(3\sqrt{2} - 4)
+    \quad\text{for all } k \ge \frac{3\sqrt{2}}{\sqrt{2}-1} = 6 + 3\sqrt{2} \approx 10.2426,
+  \]
+  settling \emph{all} $k \ge 11$ when $p \ge 1$. When $p = 0$ and $k \ge 8$, either $s \ge 3$ (giving $\Delta(B_w) < 2 - 2\sqrt{2} < -(3\sqrt{2}-4)$) or $s \le 2$, so $q + 2c \ge 6 \implies q + c \ge 3$ at $d_w = k \ge 8 \ge 4$, and Lemmas~\ref{lem:hub}(i)--(ii) and \ref{lem:paths}(ii)--(iii) give $\RE(G) - n/\sqrt{2} \le 0 + 3(-0.082690) = -0.248070 < -(3\sqrt{2}-4)$.
+
+  \smallskip
+  \noindent\emph{Step 3 (Complete branch-and-bound audit for $1 \le k \le 10$).}
+  Only the $150$ triples $(s, q, c)$ with $1 \le k = s + q + 2c \le 10$ and $q + c \ge 1$ remain. For each fixed $(s, q, c)$:
+  \begin{itemize}[nosep]
+    \item Since $p \mapsto \|\Delta\|_* = 2\sqrt{1 - \sqrt{p/(p+k)} + s/(2(p+k))}$ decreases strictly to $0$ as $p \to \infty$, the right-hand side of \eqref{eq:KF_1hub} decreases strictly to $-(3/\sqrt{2}-2) - \operatorname{SAVING}(F) \le -0.121320 - 0.215301 = -0.336621 < -(3\sqrt{2}-4) \approx -0.242641$, giving an explicit finite cutoff $p \le 226$ beyond which \eqref{eq:KF_1hub} is strictly below $-(3\sqrt{2}-4)$ for all lengths $L_i, M_j$.
+    \item For each remaining $(p, s, q, c)$, both the monotone lower envelopes $\underline{\sigma}_P(\ell) = \min_{L \ge \ell}\sigma_P(L)$, $\underline{\sigma}_C(m) = \min_{M \ge m}\sigma_C(M)$ (computable in closed form from the linear tails in \eqref{eq:sigC}--\eqref{eq:sigP}) and the monotone upper envelopes of Lemma~\ref{lem:paths}(ii)--(iii) strictly improve as $L_i$ or $M_j$ grows (at rate $\ge 0.0704$ per vertex in \eqref{eq:KF_1hub}, and $\ge Q/4 > 0.024$ per vertex in the Hansen--Pedersen bound when $p = 0$), rigorously terminating the ordered search $3 \le L_1 \le \dots \le L_q$, $2 \le M_1 \le \dots \le M_c$.
+  \end{itemize}
+  Executing this outward-rounded interval branch-and-bound in \texttt{verify\_paper\_theorems.py} leaves $T(2,2,3) \cong DS_{1,2}$ ($n = 8$, an exact balanced double sun maximizer) and exactly $124$ other finite graphs; interval Hoffman--Wielandt certification (Lemma~\ref{lem:HW_cert}) confirms $\RE(G) \le \RE(\text{ref}) - 0.007182$ for all $124$ graphs.
+\end{proof}
+
+\subsection{All subdivided double suns $DS_{p_1, p_2}^{(L)}$}
+
+\begin{theorem}[Subdivided double suns]\label{thm:SDS}
+  Conjecture~\ref{conj:GFB} holds for every subdivided double sun $DS_{p_1, p_2}^{(L)}$ with $p_1, p_2 \ge 1$ and $L \ge 0$, with strict inequality whenever $L \ge 1$ or $|p_1 - p_2| \ge 2$.
+\end{theorem}
+
+\begin{proof}
+  The cases $L = 0$ and $L = 1$ are proved in Theorem~\ref{thm:DS_exact}. Assume $L \ge 2$. If $\min(p_1, p_2) = 1$, then $DS_{p_1, p_2}^{(L)}$ has at most one vertex of degree $\ge 3$ and is already covered by Theorem~\ref{thm:1hub} (or Lemma~\ref{lem:PC}), with strict inequality since $n = 2(p_1+p_2+1)+L \ge 8$ and $DS_{p_1,p_2}^{(L)} \not\cong DS_{1,2}$ for $L \ge 2$.
+
+  Assume $p_1, p_2 \ge 2$ and $L \ge 2$. Since $u_1 \ne u_L$, we form the disjoint \emph{merged blocks} $\widetilde{B}_{w_1} = B_{w_1} \cup \{u_1\}$ and $\widetilde{B}_{w_2} = B_{w_2} \cup \{u_L\}$, while partitioning the $L-2$ interior degree-$2$ vertices into $\lfloor(L-2)/4\rfloor$ distance-$2$ four-blocks (Lemma~\ref{lem:paths}(i)) and at most three singletons ($\Delta = 0$). For a hub $w$ of degree $d = p + 1$ with $x := \frac{1}{p+1}$, $\alpha = 1 - x$, and $(R^2)_{u_1,u_1} \le \frac{1}{4} + \frac{x}{2}$ (by Weyl monotonicity, worst case $d_{u_2}=2$), peeling the $p-1$ antisymmetric $P_2$-modes (each contributing $\sqrt{2}$) from $(R^2)_{\widetilde{B}_w,\widetilde{B}_w}$ leaves two bipartite $2\times 2$ blocks:
+  \[
+    B_A = \begin{pmatrix} \frac{1}{2} & \frac{\sqrt{\alpha}}{2} \\[3pt] \frac{\sqrt{\alpha}}{2} & \frac{1}{2} \end{pmatrix}, \qquad
+    B_B = \begin{pmatrix} 1 - \frac{x}{2} & \frac{\sqrt{\alpha x}}{2} \\[3pt] \frac{\sqrt{\alpha x}}{2} & \frac{1}{4} + \frac{x}{2} \end{pmatrix}.
+  \]
+  Observing that $\tr B_A = 1$, $\det B_A = \frac{x}{4}$, $\tr B_B = \frac{5}{4}$, and $\det B_B = (1-\frac{x}{2})(\frac{1}{4}+\frac{x}{2}) - \frac{(1-x)x}{4} = \frac{1}{4} + \frac{x}{8}$, we obtain the exact radical formula
+  \[
+    \Delta(\widetilde{B}_w) \le m(p) := \sqrt{1 + \frac{1}{\sqrt{p+1}}} + \sqrt{\frac{5}{4} + \sqrt{1 + \frac{1}{2(p+1)}}} - 2\sqrt{2}.
+  \]
+  By inspection, $m(p)$ is strictly decreasing in $p$, with $m(2) < -0.046026$, $m(6) < -0.142905$, and $m(14) < -0.201232$. Therefore:
+  \begin{itemize}[nosep]
+    \item If $p_1, p_2 \ge 6$: $m(p_1) + m(p_2) \le 2m(6) < -0.285810 < -(3\sqrt{2}-4)$;
+    \item If $p_1 \ge 2$ and $p_2 \ge 14$: $m(p_1) + m(p_2) \le m(2) + m(14) < -0.247258 < -(3\sqrt{2}-4)$;
+    \item If $L \ge 10$: $m(p_1) + m(p_2) - 2Q < 2(-0.046026) - 2(0.096376) = -0.284804 < -(3\sqrt{2}-4)$.
+  \end{itemize}
+  Among the remaining triples $2 \le p_1 \le 5$, $p_1 \le p_2 \le 13$, $2 \le L \le 9$ not already eliminated by $m(p_1) + m(p_2) - Q\lfloor(L-2)/4\rfloor < -(3\sqrt{2}-4)$, exactly $80$ triples remain, and interval certification (Lemma~\ref{lem:HW_cert}, \texttt{verify\_paper\_theorems.py}) confirms $\RE(DS_{p_1,p_2}^{(L)}) < \RE(\text{ref}) - 0.1368$ for all $80$.
+\end{proof}
+
+%==============================================================================
+\section{Summary of Resolved Regimes and Remaining Frontier}
+%==============================================================================
+
+Table~\ref{tab:summary} summarizes the status of Conjecture~\ref{conj:GFB} following our results. All closed-form interval enclosures, branch-and-bound prunings, and finite residual eigenvalue certificates are independently reproducible in under five seconds via \texttt{verify\_paper\_theorems.py}.
+
+\begin{table}[h]
+\centering
+\caption{Summary of proved results on Randi\'c energy and Conjecture~\ref{conj:GFB}.}\label{tab:summary}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Graph Class} & \textbf{Result} & \textbf{Reference} \\
+\midrule
+All connected graphs ($n \ge 5$, or $n=3$) & $\RE(G) < n/\sqrt{2}$ (sharp constant) & Theorem~\ref{thm:universal}(a) \\
+All multi-hub graphs ($|V_{\ge 3}| \ge 2$) & $\RE(G) \le n/\sqrt{2} - 0.014132\,|V_{\ge 3}|$ & Theorem~\ref{thm:universal}(b) \\
+Multi-hub graphs: $|V_{\ge 3}| \ge 9$ (odd) / $\ge 18$ (even) & Conjecture~\ref{conj:GFB} holds strictly & Corollary~\ref{cor:multihub_chem}(a) \\
+All chemical graphs ($\Delta \le 4$, $n \ge 130$) & Conjecture~\ref{conj:GFB} holds strictly & Corollary~\ref{cor:multihub_chem}(b) \\
+All connected graphs without $(1,2)$-edges (incl.\ $\delta \ge 2$) & Conjecture~\ref{conj:GFB} holds strictly & Theorem~\ref{thm:no12} \\
+All one-hub graphs ($|V_{\ge 3}| = 1$, odd \& even, cyclic/tree) & Conjecture~\ref{conj:GFB} holds & Theorem~\ref{thm:1hub} \\
+All double suns \& subdivided double suns $DS_{p,q}^{(L)}$ ($L \ge 0$) & Conjecture~\ref{conj:GFB} holds & Theorems~\ref{thm:DS_exact}, \ref{thm:SDS} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Remaining open frontier.}
+To complete a full proof of Conjecture~\ref{conj:GFB} for \emph{all} connected graphs, it remains only to close the bounded-hub regime $2 \le |V_{\ge 3}(G)| \le 8$ (odd $n$) and $2 \le |V_{\ge 3}(G)| \le 17$ (even $n$) for graphs that contain $(1,2)$-edges and are neither subdivided double suns nor chemical graphs of order $n \ge 130$. Extending the merged-block identity of Theorem~\ref{thm:SDS} to pairs of adjacent hubs $B_{w_1} \cup B_{w_2}$ and incorporating symmetric hub-to-hub edge discharging appear to be promising next steps toward closing this final gap.
+
+%==============================================================================
+\appendix
+\section{Rigorous Interval-Arithmetic Eigenvalue Certification}\label{sec:appendix_cert}
+%==============================================================================
+
+Whereas Theorems~\ref{thm:DS_exact} and \ref{thm:universal} are proved purely analytically, the finite residual checks in Theorems~\ref{thm:no12}, \ref{thm:1hub}, and \ref{thm:SDS} ($235$ strictly suboptimal graphs plus the two equality graphs $P_4$ and $T(2,2,3)$) evaluate $\RE(G)$ for specific small graphs. To eliminate any floating-point rounding or eigensolver uncertainty, \texttt{verify\_paper\_theorems.py} encloses every arithmetic operation in outward-rounded IEEE-754 binary64 intervals (\texttt{math.nextafter}) and certifies $\RE(G)$ via the following deterministic perturbation bound.
+
+\begin{lemma}[Polar / Hoffman--Wielandt nuclear-norm certificate]\label{lem:HW_cert}
+  Let $R$ be a real symmetric $n \times n$ matrix satisfying $\|R\|_2 \le 1$. Let $\tilde{V} \in \mathbb{R}^{n \times n}$ and $\tilde{\Lambda} = \operatorname{diag}(\tilde{\lambda}_1, \dots, \tilde{\lambda}_n)$ be arbitrary real matrices such that $\epsilon_2 := \|\tilde{V}^\top \tilde{V} - I\|_F < 1$, and set $\epsilon_1 := \|R\tilde{V} - \tilde{V}\tilde{\Lambda}\|_F$. Then
+  \[
+    \left|\|R\|_* - \sum_{i=1}^n |\tilde{\lambda}_i|\right| \le \sqrt{n}\,\Big(\epsilon_1 + \big(1 + \max_i |\tilde{\lambda}_i|\big)\epsilon_2\Big).
+  \]
+\end{lemma}
+
+\begin{proof}
+  Let $\sigma_1, \dots, \sigma_n \ge 0$ be the singular values of $\tilde{V}$. Since $\sum_{i=1}^n (1 - \sigma_i^2)^2 = \|\tilde{V}^\top \tilde{V} - I\|_F^2 = \epsilon_2^2 < 1$, we have $\sigma_i > 0$ for all $i$, so $\tilde{V}$ is invertible and its polar orthogonal factor $Q := \tilde{V}(\tilde{V}^\top \tilde{V})^{-1/2}$ satisfies
+  \[
+    \|Q - \tilde{V}\|_F^2 = \sum_{i=1}^n (1 - \sigma_i)^2 \le \sum_{i=1}^n (1 - \sigma_i)^2(1 + \sigma_i)^2 = \sum_{i=1}^n (1 - \sigma_i^2)^2 = \epsilon_2^2.
+  \]
+  Using $Q^\top Q = I$, $\|Q\|_2 = 1$, and $\|R\|_2 \le 1$, we expand $Q^\top R Q - \tilde{\Lambda} = Q^\top\big((R\tilde{V} - \tilde{V}\tilde{\Lambda}) + R(Q - \tilde{V}) - (Q - \tilde{V})\tilde{\Lambda}\big)$ and apply $\|AB\|_F \le \|A\|_2\|B\|_F$ to obtain $\|Q^\top R Q - \tilde{\Lambda}\|_F \le \epsilon_1 + (1 + \|\tilde{\Lambda}\|_2)\epsilon_2$. Because $Q$ is orthogonal, $Q^\top R Q$ has the same eigenvalues $\rho_1, \dots, \rho_n$ as $R$, so the Hoffman--Wielandt theorem \cite[Corollary~6.3.8]{HornJohnson2013} and Cauchy--Schwarz yield
+  \[
+    \left|\sum_{i=1}^n |\rho_i| - \sum_{i=1}^n |\tilde{\lambda}_i|\right| \le \sum_{i=1}^n |\rho_i - \tilde{\lambda}_{(i)}| \le \sqrt{n}\,\|Q^\top R Q - \tilde{\Lambda}\|_F,
+  \]
+  completing the proof.
+\end{proof}
+
+Across all $235$ non-maximizer graphs audited in \texttt{verify\_paper\_theorems.py}, Lemma~\ref{lem:HW_cert} encloses $\RE(G)$ within an interval of width at most $2.10 \times 10^{-12}$, while the smallest certified gap $\RE(\text{ref}) - \RE(G)$ is $+0.005358$ (attained at $S_2 + K_1$, order $n = 6$), exceeding the enclosure width by more than nine orders of magnitude.
+
+%==============================================================================
+\begin{thebibliography}{9}
+
+\bibitem{Allem2019}
+L.~E.~Allem, G.~Molina, and A.~Pastine,
+\emph{Short note on Randi\'c energy},
+MATCH Commun.\ Math.\ Comput.\ Chem.\ \textbf{82} (2019), 515--528.
+
+\bibitem{Bhatia1997}
+R.~Bhatia,
+\emph{Matrix Analysis},
+Graduate Texts in Mathematics, vol.~169, Springer-Verlag, New York, 1997.
+
+\bibitem{Cavers2010}
+M.~Cavers, S.~Fallat, and S.~Kirkland,
+\emph{On the normalized Laplacian energy and general Randi\'c index $R_{-1}$ of graphs},
+Linear Algebra Appl.\ \textbf{433} (2010), 172--190.
+
+\bibitem{Gao2022}
+W.~Gao,
+\emph{The Randi\'c energy of generalized double sun},
+Czechoslovak Math.\ J.\ \textbf{72 (147)} (2022), 285--312.
+
+\bibitem{Gutman1978}
+I.~Gutman,
+\emph{The energy of a graph},
+Ber.\ Math.-Statist.\ Sekt.\ Forschungsz.\ Graz \textbf{103} (1978), 1--22.
+
+\bibitem{Gutman2014}
+I.~Gutman, B.~Furtula, and \c{S}.~B.~Bozkurt,
+\emph{On Randi\'c energy},
+Linear Algebra Appl.\ \textbf{442} (2014), 50--57.
+
+\bibitem{HansenPedersen1982}
+F.~Hansen and G.~K.~Pedersen,
+\emph{Jensen's inequality for operators and L\"owner's theorem},
+Math.\ Ann.\ \textbf{258} (1982), 229--241.
+
+\bibitem{HornJohnson2013}
+R.~A.~Horn and C.~R.~Johnson,
+\emph{Matrix Analysis}, 2nd ed.,
+Cambridge University Press, Cambridge, 2013.
+
+\bibitem{Randic1975}
+M.~Randi\'c,
+\emph{Characterization of molecular branching},
+J.\ Am.\ Chem.\ Soc.\ \textbf{97} (1975), 6609--6615.
+
+\end{thebibliography}
+
+\end{document}

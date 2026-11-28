@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, verification code, or manuscript, please cite it as below."
+title: "A Sharp Asymptotic Upper Bound for the Randić Energy of Connected Graphs and Partial Resolution of the Gutman–Furtula–Bozkurt Conjecture"
+type: software
+authors:
+  - name: "北落师门 (Beiluoshimen)"
+    email: "2149317743@qq.com"
+license: Apache-2.0
+repository-code: "https://github.com/din-G-ZHen/randic-energy-lean4"
+version: "0.1.0"
+date-released: "2026-11-28"
+keywords:
+  - Lean 4
+  - Mathlib
+  - formal verification
+  - Randić energy
+  - normalized Laplacian energy
+  - Gutman-Furtula-Bozkurt conjecture
+  - Hansen-Pedersen inequality
+  - spectral graph theory
+  - chemical graph theory
