@@ -12,7 +12,7 @@
 
 ## 摘要
 
-设 $G = (V, E)$ 为 $n \ge 2$ 阶连通简单图，顶点度序列为 $d_1, \dots, d_n$。 $G$ 的**兰迪奇矩阵（Randić matrix）**定义为对称归一化邻接矩阵 $R(G) = D(G)^{-1/2} A(G) D(G)^{-1/2}$，其 $(i,j)$ 元在 $i \sim j$ 时为 $(d_i d_j)^{-1/2}$，否则为 $0$；其**兰迪奇能量（Randić energy）**定义为核范数 $\mathrm{RE}(G) = \sum_{i=1}^n \lvert \rho_i \rvert$（等价于归一化拉普拉斯能量）。2014 年，Gutman、Furtula 与 Bozkurt 提出著名猜想：在所有 $n$ 阶连通简单图中，奇数阶时 $\mathrm{RE}(G)$ 由太阳图 $S_{(n-1)/2}$ 唯一取到极大值，偶数阶时由平衡双太阳图 $DS_{\lfloor(n-2)/4\rfloor,\lceil(n-2)/4\rceil}$ 唯一取到极大值。
+设 $G = (V, E)$ 为 $n \ge 2$ 阶连通简单图，顶点度序列为 $d_1, \dots, d_n$。 $G$ 的**兰迪奇矩阵**（Randić matrix）定义为对称归一化邻接矩阵 $R(G) = D(G)^{-1/2} A(G) D(G)^{-1/2}$，其 $(i,j)$ 元在 $i \sim j$ 时为 $(d_i d_j)^{-1/2}$，否则为 $0$；其**兰迪奇能量**（Randić energy）定义为核范数 $\mathrm{RE}(G) = \sum_{i=1}^n \lvert \rho_i \rvert$（等价于归一化拉普拉斯能量）。2014 年，Gutman、Furtula 与 Bozkurt 提出著名猜想：在所有 $n$ 阶连通简单图中，奇数阶时 $\mathrm{RE}(G)$ 由太阳图 $S_{(n-1)/2}$ 唯一取到极大值，偶数阶时由平衡双太阳图 $DS_{\lfloor(n-2)/4\rfloor,\lceil(n-2)/4\rceil}$ 唯一取到极大值。
 
 本文提出了一套将**算子凹函数 Hansen–Pedersen 分块迹不等式**、**图论放电法（discharging）**、**精确商谱约化**与**秩 2 Ky Fan 星切割**相结合的统一分析框架。文中全部连续极值界均通过凹性与精确根式恒等式给出了**纯手工解析证明**，全部有限剩余图检验均利用基于极分解与 Hoffman–Wielandt 定理的 **IEEE-754 向外舍入区间算术**（附录 A）严格认证。本文建立五项主要结果：
 
@@ -30,21 +30,21 @@
 
 基于分子图谱的拓扑不变量在数学化学中具有核心地位，连接了 Hückel 分子轨道理论与代数图论 [5, 9]。设 $G = (V, E)$ 为无孤立顶点的 $n$ 阶简单图， $A(G)$ 与 $D(G) = \mathrm{diag}(d_1, \dots, d_n)$ 分别为其邻接矩阵与度矩阵。 $G$ 的**兰迪奇矩阵**定义为
 
-$$
+```math
 R(G) = D(G)^{-1/2} A(G) D(G)^{-1/2}, \qquad
 R(G)_{ij} = \begin{cases}
 \dfrac{1}{\sqrt{d_i d_j}}, & ij \in E(G), \\
 0, & \text{否则.}
 \end{cases}
-$$
+```
 
 记 $R(G)$ 的特征值为 $\rho_1 \ge \rho_2 \ge \dots \ge \rho_n$，定义**兰迪奇能量**为
 
-$$
+```math
 \mathrm{RE}(G) = \lVert R(G) \rVert_* = \sum_{i=1}^n \lvert \rho_i \rvert.
-$$
+```
 
-由于对称归一化拉普拉斯矩阵为 $\mathcal{L}(G) = I - R(G)$，故 $\mathrm{RE}(G)$ 恒等于 Cavers、Fallat 与 Kirkland [3] 研究的归一化拉普拉斯能量 $\mathcal{E}_{\mathcal{L}}(G) = \sum_{i=1}^n \lvert \lambda_i(\mathcal{L}) - 1 \rvert$。
+由于对称归一化拉普拉斯矩阵为 $\mathcal{L}(G) = I - R(G)$，故 $\mathrm{RE}(G)$ 恒等于 Cavers、Fallat 与 Kirkland [3] 研究的归一化拉普拉斯能量 $`\mathcal{E}_{\mathcal{L}}(G) = \sum_{i=1}^n \lvert \lambda_i(\mathcal{L}) - 1 \rvert`$。
 
 对于一般无孤立点图（允许不连通），已知 $\mathrm{RE}(G) \le 2\lfloor n/2 \rfloor$ 且由若干孤立边 $mK_2$ 取到等号 [3]。但一旦要求图**连通**，极大值显著下降。
 
@@ -68,9 +68,9 @@ $$
 
 1. *（Hansen–Pedersen / Rotfel'd 分块不等式 [7]）* 对顶点集 $\lbrace 1, \dots, n \rbrace$ 的任意不交划分 $V = \bigsqcup_{j=1}^r B_j$，有
 
-   $$
+   ```math
    \mathrm{tr}(M^{1/2}) \le \sum_{j=1}^r \mathrm{tr}\Big(\big(M_{B_j, B_j}\big)^{1/2}\Big),
-   $$
+   ```
 
    其中 $M_{B, B}$ 表示指标集 $B$ 对应的主子阵。
 2. *（Ky Fan 核范数三角不等式）* $\lVert A + B \rVert_* \le \lVert A \rVert_* + \lVert B \rVert_*$。
@@ -98,21 +98,21 @@ $$
 
 - (a) 对偶阶 $n = 2(p + q + 1) \ge 6$ 的 $(p,q)$-双太阳图，
 
-  $$
+  ```math
   \mathrm{RE}(DS_{p,q}) = 2\left(1 + \sqrt{1 + ab - \frac{1}{2}\big(\sqrt{a} - \sqrt{b}\big)^2}\right) + \sqrt{2}(p + q - 2). \tag{2.1}
-  $$
+  ```
 
   固定偶数 $n \ge 6$ 时， $\mathrm{RE}(DS_{p,q})$ 当且仅当 $\lvert p - q \rvert \le 1$ 时唯一取到极大值；且对一切偶数 $n \ge 4$，
 
-  $$
+  ```math
   \mathrm{RE}\big(DS_{\lfloor(n-2)/4\rfloor,\lceil(n-2)/4\rceil}\big) > 4 + \frac{n - 6}{\sqrt{2}} = \frac{n}{\sqrt{2}} - (3\sqrt{2} - 4). \tag{2.2}
-  $$
+  ```
 
 - (b) 对奇阶 $n = 2(p + q) + 3$ 的 $1$-细分双太阳图，
 
-  $$
+  ```math
   \mathrm{RE}\big(DS_{p,q}^{(1)}\big) = 2\left(1 + \sqrt{1 + \sqrt{a + b - ab}}\right) + \sqrt{2}(p + q - 2) < \mathrm{RE}(S_{p+q+1}). \tag{2.3}
-  $$
+  ```
 
 *证明*：(a) 剥离两枢纽上的 $(p - 1) + (q - 1)$ 个反对称 $P_2$ 模（共贡献 $\sqrt{2}(p + q - 2)$），余下 $6$ 维对称商子空间对应边权依次为 $\frac{1}{\sqrt{2}}, \sqrt{\frac{p}{2(p+1)}}, \frac{1}{\sqrt{(p+1)(q+1)}}, \sqrt{\frac{q}{2(q+1)}}, \frac{1}{\sqrt{2}}$ 的加权路 $P_6$。特征多项式 $x^6 - S_1 x^4 + S_2 x^2 - S_3 = 0$ 约去 $(x^2 - 1)$ 后得 $x_2^2 + x_3^2 = S_1 - 1 = 1 - \frac{a+b}{2} + ab$ 与 $x_2 x_3 = \sqrt{S_3} = \frac{\sqrt{ab}}{2}$，从而 $(x_2 + x_3)^2 = 1 + ab - \frac{1}{2}(\sqrt{a} - \sqrt{b})^2$，证得 (2.1)。令 $x = p + 1, y = q + 1, S = x + y = \frac{n}{2} + 1 \ge 4, t = (xy)^{-1/2}$，根号内增量为 $t - \frac{S-2}{2}t^2$，峰值在 $t^* = \frac{1}{S-2}$；由 AM–GM 知 $t \ge \frac{2}{S} \ge \frac{1}{S-2}$（ $S \ge 4$ ），故严格关于 $t$ 递减，在 $\lvert p - q \rvert \le 1$ 处唯一取极大值，且增量恒严格为正（连同 $n = 4$ 时 $\mathrm{RE}(P_4) = 3 > 4 - \sqrt{2}$ ），证得 (2.2)。
 
@@ -134,12 +134,12 @@ $$
 
 **引理 3.1（枢纽块精确公式与纯解析凹性上界）** 记 $\alpha = p_w/d_w, \quad \beta = s_w/d_w, \quad c_w = \frac{1}{d_w}\sum_{u \in N_{\mathrm{core}}(w)}\frac{1}{d_u}$。子阵 $(R^2)_{B_w, B_w}$ 与 $B_w$ 外部边无关，且
 
-$$
+```math
 \Delta(B_w) = \begin{cases}
-\sqrt{\dfrac{1+\alpha}{2} + \beta + c_w + \sqrt{2(\beta + c_w)}} + \sqrt{\dfrac{1+\alpha}{2} + \beta + \sqrt{2\beta}} - \dfrac{3 + s_w}{\sqrt{2}}, & p_w \ge 1, \\[10pt]
+\sqrt{\dfrac{1+\alpha}{2} + \beta + c_w + \sqrt{2(\beta + c_w)}} + \sqrt{\dfrac{1+\alpha}{2} + \beta + \sqrt{2\beta}} - \dfrac{3 + s_w}{\sqrt{2}}, & p_w \ge 1, \\
 \sqrt{\beta + c_w} + \sqrt{\beta} - \dfrac{1 + s_w}{\sqrt{2}}, & p_w = 0.
 \end{cases} \tag{3.1}
-$$
+```
 
 进一步，当 $k_w \ge 1$ 时：
 
@@ -151,7 +151,7 @@ $$
 *证明*：剥离 $p_w - 1$ 个反对称 $P_2$ 模与（ $s_w \ge 1$ 时） $s_w - 1$ 个零特征值叶模后，对称子空间裂解为两个 $2 \times 2$ 块 $A_1, A_2$（ $s_w = 0$ 时 $A_2$ 退化为 $1 \times 1$ 元 $(1 + \alpha)/2$ ），其行列式满足 $\det A_1 = \frac{\beta + c_w}{2}, \quad \det A_2 = \frac{\beta}{2}$，由 $\mathrm{tr}(A^{1/2}) = \sqrt{\mathrm{tr} A + 2\sqrt{\det A}}$ 得 (3.1)。
 
 - 对 (1) 中 $p_w \ge 1, s_w = 1$：点 $(\alpha, \beta)$ 位于凸三角形 $\Omega = \lbrace 0 \le \beta \le \frac{1}{3}, \quad \beta \le \alpha \le 1 - 2\beta \rbrace$， $c_w \le \gamma(1 - \alpha - \beta)$（ $\gamma \in \lbrace \frac{1}{3}, \frac{1}{2} \rbrace$ ）。因两个根号内的被开方函数 $h_1, h_2$ 均为“仿射函数 + 非负仿射函数的平方根”，故在 $\Omega$ 上非负且凹，从而 $\sqrt{h_1} + \sqrt{h_2}$ 在 $\Omega$ 上**联合凹**。在顶点 $(\frac{1}{3}, \frac{1}{3})$ 处，沿两条内向边方向 $v_1 = (-1, -1)$ 与 $v_2 = (2, -1)$ 求导， $h_1, h_2$ 的方向导数均严格为负，由凹性知全局最大值精确在 $(\alpha, \beta) = (\frac{1}{3}, \frac{1}{3})$（即 $d_w = 3, p_w = s_w = k_w = 1$）处取到，分别等于 $\sqrt{\frac{10}{9} + \frac{2\sqrt{2}}{3}} + \sqrt{1 + \sqrt{\frac{2}{3}}} - 2\sqrt{2} < -0.047502$（ $r_w = 0$ ）与 $\sqrt{\frac{13}{6}} + \sqrt{1 + \sqrt{\frac{2}{3}}} - 2\sqrt{2} < -0.008692$（ $r_w \ge 1$ ）。其余子情形（ $p_w = 0$ 或 $s_w \ge 2$ ）更低。
-- 对 (3)(4)：对任意 $\gamma > 0$，单变量函数 $F_\gamma(\alpha) := \sqrt{\frac{1+\alpha}{2}} + \sqrt{\frac{1+\alpha}{2} + \gamma(1 - \alpha) + \sqrt{2\gamma(1 - \alpha)}} - \frac{3}{\sqrt{2}}$ 在 $[0, 1]$ 上**严格凹**，故对任意 $\alpha_0 \in (0, 1)$ 恒有切线不等式 $F_\gamma(\alpha) \le F_\gamma(\alpha_0) + F'_\gamma(\alpha_0)(\alpha - \alpha_0)$。取有理点 $\alpha_0 = \frac{14}{19}$（ $\gamma = \frac{1}{3}$ ）与 $\alpha_0 = \frac{13}{24}$（ $\gamma = \frac{1}{2}$ ）直接核算即证 $F_{1/3}(\alpha) < -0.016826$ 与 $F_{1/2}(\alpha) < +0.051864$。 $\square$
+- 对 (3)(4)：对任意 $\gamma > 0$，单变量函数 $`F_\gamma(\alpha) := \sqrt{\frac{1+\alpha}{2}} + \sqrt{\frac{1+\alpha}{2} + \gamma(1 - \alpha) + \sqrt{2\gamma(1 - \alpha)}} - \frac{3}{\sqrt{2}}`$ 在 $[0, 1]$ 上**严格凹**，故对任意 $\alpha_0 \in (0, 1)$ 恒有切线不等式 $`F_\gamma(\alpha) \le F_\gamma(\alpha_0) + F'_\gamma(\alpha_0)(\alpha - \alpha_0)`$。取有理点 $\alpha_0 = \frac{14}{19}$（ $\gamma = \frac{1}{3}$ ）与 $\alpha_0 = \frac{13}{24}$（ $\gamma = \frac{1}{2}$ ）直接核算即证 $`F_{1/3}(\alpha) < -0.016826`$ 与 $`F_{1/2}(\alpha) < +0.051864`$。 $\square$
 
 **引理 3.2（ $2$-度路径、环耳与尾块节省界）** 记 $e_1(d) := \sqrt{\frac{1}{4} + \frac{1}{2d}} - \frac{1}{\sqrt{2}}$（ $e_1(3) < -0.061609$， $d \ge 4$ 时 $e_1(d) \le e_1(4) < -0.094734$ ）及 $Q := 2\sqrt{2} - 1 - \sqrt{3} > 0.096376$。
 
@@ -166,14 +166,14 @@ $$
 - (a) 对一切 $n \ge 5$（及 $n = 3$）恒有 $\mathrm{RE}(G) < \dfrac{n}{\sqrt{2}}$；在全体连通简单图中，仅 $K_2$ 与 $P_4$ 满足 $\mathrm{RE}(G) \ge n/\sqrt{2}$。
 - (b) 若 $\lvert V_{\ge 3}(G) \rvert \ge 2$，则
 
-  $$
+  ```math
   \mathrm{RE}(G) \le \frac{n}{\sqrt{2}} - 0.014132 \thinspace \lvert V_{\ge 3}(G) \rvert. \tag{3.2}
-  $$
+  ```
 
 *证明*：小阶 $n \le 4$ 与 $\Delta \le 2$ 由直接检验与引理 2.2 完成。对 $n \ge 5, \lvert V_{\ge 3} \rvert \ge 1$ 施加**放电规则**：内部路径向两端各送 $0.061609$；环耳向其枢纽送 $0.123218$；悬挂长链在 $d_w \ge 4$ 时送 $0.082690$，在 $d_w = 3$ 时送 $0.032995$。所有路径放电后剩余超额 $\le 0$。
 
 - **单枢纽 $\lvert V_{\ge 3} \rvert = 1$**： $k_w = 0$ 由 (3.1) 精确值知总超额 $< -0.01193 < 0$； $k_w \ge 1$ 时除 $T(2,2,3) \cong DS_{1,2}$（由定理 2.3(a) 精确公式知 $\mathrm{RE} < 5.5667 < 8/\sqrt{2}$ ）外均有 $\Delta^*(w) < 0$。
-- **多枢纽 $\lvert V_{\ge 3} \rvert \ge 2$**：任意 $k_w = r_w = 1$ 的枢纽其唯一核心边必位于内部路径上（接收 $0.061609$）。逐项核验引理 3.1：对 $d_w \ge 4, r_w = k_w = 1$（ $\alpha \ge 3/4$ ），由 $F'_{1/2}(3/4) = \frac{1}{\sqrt{14}} - \frac{1}{\sqrt{6}} < 0$ 及凹性知 $\Delta(B_w) \le F_{1/2}(3/4) < 0.038840$，故 $\Delta^* < -0.022769$；对 $d_w \ge 4, r_w = 1, k_w \ge 2$，有 $c_w \le \frac{5}{12}(1 - \alpha)$，在有理点 $\alpha_0 = \frac{9}{14}$ 处取切线得 $\Delta(B_w) < 0.016497$，故 $\Delta^* < -0.045112$；全局最紧情形为 $d_w = 3, (p, k, r) = (2, 1, 1)$ 处 $0.047477 - 0.061609 = -0.014132$。求和即证 (3.2)。 $\square$
+- **多枢纽 $\lvert V_{\ge 3} \rvert \ge 2$**：任意 $k_w = r_w = 1$ 的枢纽其唯一核心边必位于内部路径上（接收 $0.061609$）。逐项核验引理 3.1：对 $d_w \ge 4, r_w = k_w = 1$（ $\alpha \ge 3/4$ ），由 $`F'_{1/2}(3/4) = \frac{1}{\sqrt{14}} - \frac{1}{\sqrt{6}} < 0`$ 及凹性知 $`\Delta(B_w) \le F_{1/2}(3/4) < 0.038840`$，故 $\Delta^* < -0.022769$；对 $d_w \ge 4, r_w = 1, k_w \ge 2$，有 $c_w \le \frac{5}{12}(1 - \alpha)$，在有理点 $\alpha_0 = \frac{9}{14}$ 处取切线得 $\Delta(B_w) < 0.016497$，故 $\Delta^* < -0.045112$；全局最紧情形为 $d_w = 3, (p, k, r) = (2, 1, 1)$ 处 $0.047477 - 0.061609 = -0.014132$。求和即证 (3.2)。 $\square$
 
 **推论 3.4（多枢纽图与大化学图上的猜想解决）** 猜想 1.2 对以下两类图严格成立：
 
@@ -199,12 +199,12 @@ $$
 *证明要点*：
 
 - **第 1 步（ $n = 4$ 与广义星图 $q = c = 0$ ）**： $n = 4$ 仅有 $K_{1,3}$ 与 $\mathrm{Paw}$； $q = c = 0, p \ge 1, s = 1$ 在 $p \ge 6$ 时由单调性严格小于目标极值， $2 \le p \le 5$ 共 4 个图由区间算术认证（最紧差值在 $S_2 + K_1$ 处为 $-0.005358$）。
-- **第 2 步（秩 2 Ky Fan 星切割与解析截断）**：对 $q + c \ge 1, p \ge 1$，切断 $w$ 至非 $P_2$ 附件 $F$ 的差阵精确核范数为 $\lVert \Delta \rVert_* = 2\sqrt{1 - \sqrt{p/d_w} + s/(2d_w)}$。直接代入验证被切悬挂链特征向量 $v_r^{(j)} = \sin(r\theta_j)$、 $v_L^{(j)} = \frac{1}{\sqrt{2}}\sin(L\theta_j)$（ $\theta_j = \frac{(2j-1)\pi}{2L}$ ），得 $\mathrm{RE}_{\mathrm{cut}}(P_L) = \cot\frac{\pi}{2L}$（奇 $L$）或 $\frac{1}{\sin(\pi/(2L))}$（偶 $L$）。利用恒等式 $\frac{1}{\sqrt{2}} = \frac{\sqrt{2}-1}{2} + \frac{1}{2}$ 得 $\mathrm{SAVING}(F) \ge \frac{\sqrt{2}-1}{2}k + \frac{1}{2}s$，而 $\lVert \Delta \rVert_* < 2 + \frac{1}{2}s$，两项中的 $\frac{1}{2}s$ **精确抵消**，从而对一切 $k \ge \frac{3\sqrt{2}}{\sqrt{2}-1} = 6 + 3\sqrt{2} \approx 10.2426$（即 $k \ge 11$，无论奇偶阶）一步解析证毕！对 $p = 0$，当 $k \ge 8$ 时或有 $s \ge 3$，或有 $q + c \ge 3$（每支节省 $> 0.082690$），同样一步解析证毕。
-- **第 3 步（ $1 \le k \le 10$ 的完备区间分支定界）**：对余下 150 个 $(s,q,c)$ 族（ $q + c \ge 1$ ），由 $\lVert \Delta \rVert_*$ 关于 $p$ 严格递减得显式有限上界 $p \le 226$，并利用线性尾下界（斜率 $\frac{1}{\sqrt{2}} - \frac{2}{\pi} > 0.0704$）与引理 3.2 的四点块单调上包络严格终止长度搜索。在 [verify_paper_theorems.py](./verify_paper_theorems.py) 中以向外舍入区间算术执行完备分支定界后，除等号图 $T(2,2,3)$ 外仅剩 **124** 个有限图，经引理 A.1 全部严格认证满足 $\mathrm{RE}(G) \le \mathrm{RE}(\text{ref}) - 0.007182$。 $\square$
+- **第 2 步（秩 2 Ky Fan 星切割与解析截断）**：对 $q + c \ge 1, p \ge 1$，切断 $w$ 至非 $P_2$ 附件 $F$ 的差阵精确核范数为 $`\lVert \Delta \rVert_* = 2\sqrt{1 - \sqrt{p/d_w} + s/(2d_w)}`$。直接代入验证被切悬挂链特征向量 $v_r^{(j)} = \sin(r\theta_j)$、 $v_L^{(j)} = \frac{1}{\sqrt{2}}\sin(L\theta_j)$（ $\theta_j = \frac{(2j-1)\pi}{2L}$ ），得 $`\mathrm{RE}_{\mathrm{cut}}(P_L) = \cot\frac{\pi}{2L}`$（奇 $L$）或 $\frac{1}{\sin(\pi/(2L))}$（偶 $L$）。利用恒等式 $\frac{1}{\sqrt{2}} = \frac{\sqrt{2}-1}{2} + \frac{1}{2}$ 得 $\mathrm{SAVING}(F) \ge \frac{\sqrt{2}-1}{2}k + \frac{1}{2}s$，而 $`\lVert \Delta \rVert_* < 2 + \frac{1}{2}s`$，两项中的 $\frac{1}{2}s$ **精确抵消**，从而对一切 $k \ge \frac{3\sqrt{2}}{\sqrt{2}-1} = 6 + 3\sqrt{2} \approx 10.2426$（即 $k \ge 11$，无论奇偶阶）一步解析证毕！对 $p = 0$，当 $k \ge 8$ 时或有 $s \ge 3$，或有 $q + c \ge 3$（每支节省 $> 0.082690$），同样一步解析证毕。
+- **第 3 步（ $1 \le k \le 10$ 的完备区间分支定界）**：对余下 150 个 $(s,q,c)$ 族（ $q + c \ge 1$ ），由 $`\lVert \Delta \rVert_*`$ 关于 $p$ 严格递减得显式有限上界 $p \le 226$，并利用线性尾下界（斜率 $\frac{1}{\sqrt{2}} - \frac{2}{\pi} > 0.0704$）与引理 3.2 的四点块单调上包络严格终止长度搜索。在 [verify_paper_theorems.py](./verify_paper_theorems.py) 中以向外舍入区间算术执行完备分支定界后，除等号图 $T(2,2,3)$ 外仅剩 **124** 个有限图，经引理 A.1 全部严格认证满足 $\mathrm{RE}(G) \le \mathrm{RE}(\text{ref}) - 0.007182$。 $\square$
 
 **定理 5.2（全体细分双太阳图）** 对一切 $p_1, p_2 \ge 1$ 与 $L \ge 0$， $DS_{p_1,p_2}^{(L)}$ 满足猜想 1.2，且当 $L \ge 1$ 或 $\lvert p_1 - p_2 \rvert \ge 2$ 时不等式严格成立。
 
-*证明*： $L = 0, 1$ 见定理 2.3； $L \ge 2$ 且 $\min(p_1, p_2) = 1$ 归于定理 5.1。对 $p_1, p_2 \ge 2, L \ge 2$，构造不交**合并块** $\widetilde{B}_{w_1} = B_{w_1} \cup \lbrace u_1 \rbrace$ 与 $\widetilde{B}_{w_2} = B_{w_2} \cup \lbrace u_L \rbrace$。剥离 $p - 1$ 个反对称模后，对称商空间裂解为两个 $2 \times 2$ 块 $B_A, B_B$，其中 $\mathrm{tr} B_B = \frac{5}{4}$ 为常数且 $\det B_B = \frac{1}{4} + \frac{1}{8(p+1)}$ 中二次项恒等消去，给出**精确根式闭式上界**：
+*证明*： $L = 0, 1$ 见定理 2.3； $L \ge 2$ 且 $\min(p_1, p_2) = 1$ 归于定理 5.1。对 $p_1, p_2 \ge 2, L \ge 2$，构造不交**合并块** $`\widetilde{B}_{w_1} = B_{w_1} \cup \{u_1\}`$ 与 $`\widetilde{B}_{w_2} = B_{w_2} \cup \{u_L\}`$。剥离 $p - 1$ 个反对称模后，对称商空间裂解为两个 $2 \times 2$ 块 $B_A, B_B$，其中 $\mathrm{tr} B_B = \frac{5}{4}$ 为常数且 $\det B_B = \frac{1}{4} + \frac{1}{8(p+1)}$ 中二次项恒等消去，给出**精确根式闭式上界**：
 
 $$
 \Delta(\widetilde{B}_w) \le m(p) := \sqrt{1 + \frac{1}{\sqrt{p+1}}} + \sqrt{\frac{5}{4} + \sqrt{1 + \frac{1}{2(p+1)}}} - 2\sqrt{2}.
@@ -242,7 +242,7 @@ $$
 
 1. L. E. Allem, G. Molina, A. Pastine, *Short note on Randić energy*, MATCH Commun. Math. Comput. Chem. **82** (2019), 515–528.
 2. R. Bhatia, *Matrix Analysis*, Graduate Texts in Mathematics, vol. 169, Springer-Verlag, New York, 1997.
-3. M. Cavers, S. Fallat, S. Kirkland, *On the normalized Laplacian energy and general Randić index $R_{-1}$ of graphs*, Linear Algebra Appl. **433** (2010), 172–190.
+3. M. Cavers, S. Fallat, S. Kirkland, *On the normalized Laplacian energy and general Randić index* $R_{-1}$ *of graphs*, Linear Algebra Appl. **433** (2010), 172–190.
 4. W. Gao, *The Randić energy of generalized double sun*, Czechoslovak Math. J. **72 (147)** (2022), 285–312.
 5. I. Gutman, *The energy of a graph*, Ber. Math.-Statist. Sekt. Forschungsz. Graz **103** (1978), 1–22.
 6. I. Gutman, B. Furtula, Ş. B. Bozkurt, *On Randić energy*, Linear Algebra Appl. **442** (2014), 50–57.
