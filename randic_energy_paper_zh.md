@@ -66,15 +66,17 @@ R(G)_{ij} = \begin{cases}
 
 **引理 2.1（矩阵谱工具 [2, 7, 8]）** 设 $A, B$ 为 $n$ 阶实对称矩阵， $M \succeq 0$ 为半正定矩阵：
 
-1. *（Hansen–Pedersen / Rotfel'd 分块不等式 [7]）* 对顶点集 $\lbrace 1, \dots, n \rbrace$ 的任意不交划分 $V = \bigsqcup_{j=1}^r B_j$，有
+**(1)** *（Hansen–Pedersen / Rotfel'd 分块不等式 [7]）* 对顶点集 $\lbrace 1, \dots, n \rbrace$ 的任意不交划分 $V = \bigsqcup_{j=1}^r B_j$，有
 
-   ```math
-   \mathrm{tr}(M^{1/2}) \le \sum_{j=1}^r \mathrm{tr}\Big(\big(M_{B_j, B_j}\big)^{1/2}\Big),
-   ```
+$$
+\mathrm{tr}(M^{1/2}) \le \sum_{j=1}^r \mathrm{tr}\Big(\big(M_{B_j, B_j}\big)^{1/2}\Big),
+$$
 
-   其中 $M_{B, B}$ 表示指标集 $B$ 对应的主子阵。
-2. *（Ky Fan 核范数三角不等式）* $\lVert A + B \rVert_* \le \lVert A \rVert_* + \lVert B \rVert_*$。
-3. *（Weyl 单调性）* 若 $0 \preceq M_1 \preceq M_2$，则 $\mathrm{tr}(M_1^{1/2}) \le \mathrm{tr}(M_2^{1/2})$。
+其中 $M_{B, B}$ 表示指标集 $B$ 对应的主子阵。
+
+**(2)** *（Ky Fan 核范数三角不等式）* $\lVert A + B \rVert_* \le \lVert A \rVert_* + \lVert B \rVert_*$。
+
+**(3)** *（Weyl 单调性）* 若 $0 \preceq M_1 \preceq M_2$，则 $\mathrm{tr}(M_1^{1/2}) \le \mathrm{tr}(M_2^{1/2})$。
 
 *证明*：对 (1)，记 $P_j$ 为向 $\mathbb{R}^{B_j}$ 的正交投影，满足 $\sum_j P_j = I$。因 $f(t) = t^{1/2}$ 在 $[0, \infty)$ 上为算子凹函数且 $f(0) = 0$，由 Hansen–Pedersen 算子 Jensen 不等式 [7, 定理 2.1] 得 $P_j M^{1/2} P_j \preceq (P_j M P_j)^{1/2}$，取迹求和即证。(2)(3) 为标准结论。 $\square$
 
@@ -96,23 +98,23 @@ $$
 
 **定理 2.3（ $DS_{p,q}$ 与 $DS_{p,q}^{(1)}$ 的精确闭式解）** 设 $p, q \ge 1$，记 $a = \frac{1}{p+1}, \quad b = \frac{1}{q+1}$。
 
-- (a) 对偶阶 $n = 2(p + q + 1) \ge 6$ 的 $(p,q)$-双太阳图，
+**(a)** 对偶阶 $n = 2(p + q + 1) \ge 6$ 的 $(p,q)$-双太阳图，
 
-  ```math
-  \mathrm{RE}(DS_{p,q}) = 2\left(1 + \sqrt{1 + ab - \frac{1}{2}\big(\sqrt{a} - \sqrt{b}\big)^2}\right) + \sqrt{2}(p + q - 2). \tag{2.1}
-  ```
+$$
+\mathrm{RE}(DS_{p,q}) = 2\left(1 + \sqrt{1 + ab - \frac{1}{2}\big(\sqrt{a} - \sqrt{b}\big)^2}\right) + \sqrt{2}(p + q - 2). \tag{2.1}
+$$
 
-  固定偶数 $n \ge 6$ 时， $\mathrm{RE}(DS_{p,q})$ 当且仅当 $\lvert p - q \rvert \le 1$ 时唯一取到极大值；且对一切偶数 $n \ge 4$，
+固定偶数 $n \ge 6$ 时， $\mathrm{RE}(DS_{p,q})$ 当且仅当 $\lvert p - q \rvert \le 1$ 时唯一取到极大值；且对一切偶数 $n \ge 4$，
 
-  ```math
-  \mathrm{RE}\big(DS_{\lfloor(n-2)/4\rfloor,\lceil(n-2)/4\rceil}\big) > 4 + \frac{n - 6}{\sqrt{2}} = \frac{n}{\sqrt{2}} - (3\sqrt{2} - 4). \tag{2.2}
-  ```
+$$
+\mathrm{RE}\big(DS_{\lfloor(n-2)/4\rfloor,\lceil(n-2)/4\rceil}\big) > 4 + \frac{n - 6}{\sqrt{2}} = \frac{n}{\sqrt{2}} - (3\sqrt{2} - 4). \tag{2.2}
+$$
 
-- (b) 对奇阶 $n = 2(p + q) + 3$ 的 $1$-细分双太阳图，
+**(b)** 对奇阶 $n = 2(p + q) + 3$ 的 $1$-细分双太阳图，
 
-  ```math
-  \mathrm{RE}\big(DS_{p,q}^{(1)}\big) = 2\left(1 + \sqrt{1 + \sqrt{a + b - ab}}\right) + \sqrt{2}(p + q - 2) < \mathrm{RE}(S_{p+q+1}). \tag{2.3}
-  ```
+$$
+\mathrm{RE}\big(DS_{p,q}^{(1)}\big) = 2\left(1 + \sqrt{1 + \sqrt{a + b - ab}}\right) + \sqrt{2}(p + q - 2) < \mathrm{RE}(S_{p+q+1}). \tag{2.3}
+$$
 
 *证明*：(a) 剥离两枢纽上的 $(p - 1) + (q - 1)$ 个反对称 $P_2$ 模（共贡献 $\sqrt{2}(p + q - 2)$），余下 $6$ 维对称商子空间对应边权依次为 $\frac{1}{\sqrt{2}}, \sqrt{\frac{p}{2(p+1)}}, \frac{1}{\sqrt{(p+1)(q+1)}}, \sqrt{\frac{q}{2(q+1)}}, \frac{1}{\sqrt{2}}$ 的加权路 $P_6$。特征多项式 $x^6 - S_1 x^4 + S_2 x^2 - S_3 = 0$ 约去 $(x^2 - 1)$ 后得 $x_2^2 + x_3^2 = S_1 - 1 = 1 - \frac{a+b}{2} + ab$ 与 $x_2 x_3 = \sqrt{S_3} = \frac{\sqrt{ab}}{2}$，从而 $(x_2 + x_3)^2 = 1 + ab - \frac{1}{2}(\sqrt{a} - \sqrt{b})^2$，证得 (2.1)。令 $x = p + 1, y = q + 1, S = x + y = \frac{n}{2} + 1 \ge 4, t = (xy)^{-1/2}$，根号内增量为 $t - \frac{S-2}{2}t^2$，峰值在 $t^* = \frac{1}{S-2}$；由 AM–GM 知 $t \ge \frac{2}{S} \ge \frac{1}{S-2}$（ $S \ge 4$ ），故严格关于 $t$ 递减，在 $\lvert p - q \rvert \le 1$ 处唯一取极大值，且增量恒严格为正（连同 $n = 4$ 时 $\mathrm{RE}(P_4) = 3 > 4 - \sqrt{2}$ ），证得 (2.2)。
 
@@ -163,12 +165,13 @@ $$
 
 **定理 3.3（渐近精确普适上界与多枢纽定量定理）** 设 $G$ 为 $n \ge 2$ 阶连通简单图：
 
-- (a) 对一切 $n \ge 5$（及 $n = 3$）恒有 $\mathrm{RE}(G) < \dfrac{n}{\sqrt{2}}$；在全体连通简单图中，仅 $K_2$ 与 $P_4$ 满足 $\mathrm{RE}(G) \ge n/\sqrt{2}$。
-- (b) 若 $\lvert V_{\ge 3}(G) \rvert \ge 2$，则
+**(a)** 对一切 $n \ge 5$（及 $n = 3$）恒有 $\mathrm{RE}(G) < \dfrac{n}{\sqrt{2}}$；在全体连通简单图中，仅 $K_2$ 与 $P_4$ 满足 $\mathrm{RE}(G) \ge n/\sqrt{2}$。
 
-  ```math
-  \mathrm{RE}(G) \le \frac{n}{\sqrt{2}} - 0.014132 \thinspace \lvert V_{\ge 3}(G) \rvert. \tag{3.2}
-  ```
+**(b)** 若 $\lvert V_{\ge 3}(G) \rvert \ge 2$，则
+
+$$
+\mathrm{RE}(G) \le \frac{n}{\sqrt{2}} - 0.014132 \thinspace \lvert V_{\ge 3}(G) \rvert. \tag{3.2}
+$$
 
 *证明*：小阶 $n \le 4$ 与 $\Delta \le 2$ 由直接检验与引理 2.2 完成。对 $n \ge 5, \lvert V_{\ge 3} \rvert \ge 1$ 施加**放电规则**：内部路径向两端各送 $0.061609$；环耳向其枢纽送 $0.123218$；悬挂长链在 $d_w \ge 4$ 时送 $0.082690$，在 $d_w = 3$ 时送 $0.032995$。所有路径放电后剩余超额 $\le 0$。
 
